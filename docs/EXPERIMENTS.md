@@ -170,6 +170,28 @@ cold-start truth, not a kindling weakness. The defensible claim is
 "best personalized model always; best on cold *users* where they matter,"
 **not** "better on all cold data."
 
+### II.4 The cooc-build fit-perf fix (2026-07, v1.0.4)
+
+Fitting a 1M-playlist / 60M-interaction / 230k-item catalog (Spotify MPD) ran 80
+min and swap-thrashed a 24 GB box. Two independent problems, both fixed with
+**byte-identical output**:
+
+- **FFI marshalling.** `build_cooccurrence`/`cooc_transform` returned Rust `Vec`s
+  → PyO3 makes Python **lists**; at ~10⁸–10⁹ nnz those round-trips allocated tens
+  of GB and drove the fit into swap. Fix: zero-copy numpy arrays
+  (`into_pyarray_bound`). 150-slice fit 73.5 s → 27.7 s; full-data stops thrashing.
+- **Single-threaded O(Σ len²) accumulation** (~8 B hashmap updates, ~30–50 min).
+  Fix: rayon over users into a 1024-way sharded `Mutex<FxHashMap>` (memory ~one
+  map's worth; per-thread maps would OOM). 250-slice fit 250 s → 35 s (7.2×).
+
+`pure_count` + binary weights → integer pair counts → **bit-identical to serial**
+regardless of thread order (Rust parity test vs a dense reference; an end-to-end
+MPD run reproduced a byte-identical submission). `hybrid_temporal`/weighted differ
+only at f32-ULP. The ml1m gate (EASE base) is unchanged. Caveat: at MPD's extreme
+popular-pair concentration the sharded-lock accumulation is contention-limited
+(parallel speedup collapses at 1M playlists); the memory-thrash fix holds at every
+scale.
+
 ---
 
 ## Part III — Rejected experiments (the fence posts)

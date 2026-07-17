@@ -135,3 +135,20 @@ disciplined move was to ship it **opt-in** with the default unchanged, rather
 than adopt a "win" that silently regresses one reference number. When an upgrade
 isn't universal and you can't cheaply detect where it applies, a flag beats a
 default.
+
+## 11. The FFI boundary is a performance surface
+
+The cooc build's dominant cost at scale wasn't the numerics — it was returning
+Rust `Vec`s to Python, which PyO3 marshals into Python **lists**. Harmless at the
+91k-item bench scale, catastrophic at 10⁸–10⁹ nnz (tens of GB of transient lists
+→ swap thrash). Profiling the fit, not intuition, found it. Return zero-copy numpy
+arrays across the boundary; when a kernel is fast but the fit is slow, profile the
+*marshalling*, not just the math. (v1.0.4)
+
+## 12. Unpinned dev tools drift until the gate breaks
+
+The dev tools are `>=` floors. Newer numpy stubs (PEP 695 `type`) stopped parsing
+under mypy's 3.11 target, and a base env missing `pandas-stubs` inflated the
+apparent debt to ~131 errors — ~99 of them phantom. The real debt was five. The
+"131 errors" were mostly *environment*, not code: reproduce the exact gate env
+before fixing anything, and cap dev tools below their breaking majors. (v1.0.4)
