@@ -6,6 +6,7 @@
 //! Rust-native fit produces a byte-identical base. `item_counts[i]` is item i's
 //! marginal (distinct users), floored at 1.
 
+use numpy::{IntoPyArray, PyArray1};
 use pyo3::prelude::*;
 
 #[inline]
@@ -19,20 +20,21 @@ fn wilson_lb(phat: f64, n: f64, z: f64, z2: f64) -> f64 {
 /// Rescale cooc CSR `data` by `transform`. Returns the new data array.
 #[pyfunction]
 #[pyo3(signature = (data, indices, indptr, item_counts, transform, wilson_z = 1.96))]
-fn cooc_transform(
+fn cooc_transform<'py>(
+    py: Python<'py>,
     data: numpy::PyReadonlyArray1<'_, f32>,
     indices: numpy::PyReadonlyArray1<'_, i32>,
     indptr: numpy::PyReadonlyArray1<'_, i32>,
     item_counts: numpy::PyReadonlyArray1<'_, f64>,
     transform: &str,
     wilson_z: f64,
-) -> PyResult<Vec<f32>> {
+) -> PyResult<Bound<'py, PyArray1<f32>>> {
     let d = data.as_slice()?;
     let ind = indices.as_slice()?;
     let ip = indptr.as_slice()?;
     let cnt = item_counts.as_slice()?;
     if transform == "raw" {
-        return Ok(d.to_vec());
+        return Ok(d.to_vec().into_pyarray_bound(py));
     }
     let n_items = ip.len().saturating_sub(1);
     let z = wilson_z;
@@ -57,7 +59,7 @@ fn cooc_transform(
             out[k] = v as f32;
         }
     }
-    Ok(out)
+    Ok(out.into_pyarray_bound(py))
 }
 
 pub(crate) fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
