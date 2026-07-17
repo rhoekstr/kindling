@@ -56,8 +56,10 @@ def main(argv):
         o = run(ds)
         cells = "  ".join(f"{o[a]:.4f}" for a in ALPHAS)
         best = max(ALPHAS, key=lambda a: o[a])
-        print(f"{ds:12s} {o['personal_freq']:>9}   {cells}   best_a={best:g} "
-              f"({'>=pf' if o[best] >= o['personal_freq'] else '<pf'})")
+        print(
+            f"{ds:12s} {o['personal_freq']:>9}   {cells}   best_a={best:g} "
+            f"({'>=pf' if o[best] >= o['personal_freq'] else '<pf'})"
+        )
 
 
 if __name__ == "__main__":

@@ -75,12 +75,17 @@ def main() -> int:
         return 1
     nrows, ncols = len(available), len(COLS) + 1  # + a full-data NDCG bar column
     fig, axes = plt.subplots(
-        nrows, ncols, figsize=(3.4 + 4.4 * len(COLS), 3.1 * nrows), squeeze=False,
+        nrows,
+        ncols,
+        figsize=(3.4 + 4.4 * len(COLS), 3.1 * nrows),
+        squeeze=False,
         gridspec_kw={"width_ratios": [0.8, *([1.0] * len(COLS))]},
     )
     fig.suptitle(
         "kindling vs. baseline recommenders — cold→hot growth curves",
-        fontsize=15, fontweight="bold", y=0.997,
+        fontsize=15,
+        fontweight="bold",
+        y=0.997,
     )
 
     for r, (stem, label, data, repeat) in enumerate(available):
@@ -91,9 +96,17 @@ def main() -> int:
         axb = axes[r][0]
         fmax = max(x["fraction"] for x in rows)
         bars = [
-            (m, next((x["ndcg@k"] for x in rows
-                      if x["model"] == m and x["fraction"] == fmax and x.get("ndcg@k") is not None),
-                     None))
+            (
+                m,
+                next(
+                    (
+                        x["ndcg@k"]
+                        for x in rows
+                        if x["model"] == m and x["fraction"] == fmax and x.get("ndcg@k") is not None
+                    ),
+                    None,
+                ),
+            )
             for m in models_here
         ]
         n = len(bars)
@@ -115,8 +128,15 @@ def main() -> int:
         axb.set_ylabel(label, fontsize=11, fontweight="bold", labelpad=14 if repeat else 6)
         if repeat:
             axb.text(
-                -0.30, 0.5, "⟳ repeat-aware", transform=axb.transAxes,
-                rotation=90, va="center", ha="center", fontsize=7.5, color="#c0392b",
+                -0.30,
+                0.5,
+                "⟳ repeat-aware",
+                transform=axb.transAxes,
+                rotation=90,
+                va="center",
+                ha="center",
+                fontsize=7.5,
+                color="#c0392b",
             )
         if r == 0:
             axb.set_title("NDCG@10 (full data)", fontsize=12, fontweight="bold")
@@ -157,8 +177,13 @@ def main() -> int:
 
     handles, labels = axes[0][1].get_legend_handles_labels()
     fig.legend(
-        handles, labels, loc="lower center", ncol=len(labels),
-        frameon=False, fontsize=11, bbox_to_anchor=(0.5, -0.01),
+        handles,
+        labels,
+        loc="lower center",
+        ncol=len(labels),
+        frameon=False,
+        fontsize=11,
+        bbox_to_anchor=(0.5, -0.01),
     )
     fig.tight_layout(rect=(0, 0.03, 1, 0.985))
     out = REPORTS / "growth_curves_grid.png"

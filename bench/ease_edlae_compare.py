@@ -104,13 +104,15 @@ def run(ds: str, max_users: int = 1500):
                 best_d = (nd, lam, delta, edlae_fit)
     delta_pct = 100 * (best_d[0] - best_e[0]) / max(best_e[0], 1e-9)
     flag = "  <-- EDLAE WORSE" if best_d[0] < best_e[0] else ""
-    print(f"{ds:14s} items={n_items:6,}  EASE ndcg={best_e[0]:.4f} (λ{best_e[1]:g}, fit={ease_fit:.2f}s)  "
-          f"EDLAE ndcg={best_d[0]:.4f} (λ{best_d[1]:g} δ{best_d[2]:g}, fit={edlae_fit:.2f}s)  "
-          f"Δacc={delta_pct:+.2f}%  Δfit={edlae_fit-ease_fit:+.2f}s{flag}")
+    print(
+        f"{ds:14s} items={n_items:6,}  EASE ndcg={best_e[0]:.4f} (λ{best_e[1]:g}, fit={ease_fit:.2f}s)  "
+        f"EDLAE ndcg={best_d[0]:.4f} (λ{best_d[1]:g} δ{best_d[2]:g}, fit={edlae_fit:.2f}s)  "
+        f"Δacc={delta_pct:+.2f}%  Δfit={edlae_fit - ease_fit:+.2f}s{flag}"
+    )
 
 
 def main(argv):
-    for ds in (argv[1:] or DATASETS):
+    for ds in argv[1:] or DATASETS:
         try:
             run(ds)
         except Exception as e:

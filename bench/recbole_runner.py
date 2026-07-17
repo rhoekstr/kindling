@@ -41,8 +41,12 @@ OVERRIDES = {
     "EASE": {"reg_weight": 250.0},
     "BPR": {"epochs": 100, "train_batch_size": 4096, "learning_rate": 0.001, "embedding_size": 64},
     "LightGCN": {
-        "epochs": 100, "train_batch_size": 4096, "learning_rate": 0.001,
-        "embedding_size": 64, "n_layers": 2, "reg_weight": 1e-4,
+        "epochs": 100,
+        "train_batch_size": 4096,
+        "learning_rate": 0.001,
+        "embedding_size": 64,
+        "n_layers": 2,
+        "reg_weight": 1e-4,
     },
 }
 
@@ -95,6 +99,7 @@ def run(model_name: str) -> None:
         # Train split for kindling (external ids).
         trf = train_data._dataset.inter_feat
         import csv
+
         with open(OUT / "split_train.csv", "w", newline="") as fh:
             w = csv.writer(fh)
             w.writerow(["entity_id", "item_id", "rating", "timestamp"])

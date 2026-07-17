@@ -37,7 +37,9 @@ def _load():
     full.columns = ["user", "item", "rating", "ts"]
     full_by = {str(u): set(map(str, g)) for u, g in full.groupby("user")["item"]}
     train_by = {str(u): set(map(str, g)) for u, g in train.groupby("entity_id")["item_id"]}
-    valid_by = {u: (full_by.get(u, set()) - train_by.get(u, set()) - truth.get(u, set())) for u in truth}
+    valid_by = {
+        u: (full_by.get(u, set()) - train_by.get(u, set()) - truth.get(u, set())) for u in truth
+    }
     items = sorted(train["item_id"].astype(str).unique())
     i2c = {it: c for c, it in enumerate(items)}
     users = sorted(train["entity_id"].astype(str).unique())
