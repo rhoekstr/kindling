@@ -49,7 +49,7 @@ def load(data_dir: str | Path, test_fraction: float = 0.1) -> DatasetSplit:
         )
 
     df = pd.read_csv(tx_path)
-    df.columns = [c.strip().upper() for c in df.columns]
+    df.columns = pd.Index([c.strip().upper() for c in df.columns])
     required = {"HOUSEHOLD_KEY", "BASKET_ID", "DAY", "PRODUCT_ID"}
     if not required.issubset(df.columns):
         raise DunnhumbyDataNotAvailableError(
@@ -90,7 +90,7 @@ def load(data_dir: str | Path, test_fraction: float = 0.1) -> DatasetSplit:
     product_path = base / PRODUCT_FILE
     if product_path.exists():
         prod = pd.read_csv(product_path)
-        prod.columns = [c.strip().upper() for c in prod.columns]
+        prod.columns = pd.Index([c.strip().upper() for c in prod.columns])
         if {"PRODUCT_ID", "COMMODITY_DESC"}.issubset(prod.columns):
             items = (
                 prod[["PRODUCT_ID", "COMMODITY_DESC"]]

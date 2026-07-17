@@ -45,9 +45,11 @@ def main():
     sp = load_split("gowalla", 0.1)
     train, test = sp.train, sp.test
     counts = train.groupby("entity_id").size().to_numpy()
-    print(f"gowalla: users={len(counts)} items={train.item_id.nunique()} "
-          f"median/user={int(np.median(counts))} p99={int(np.quantile(counts, 0.99))} "
-          f"max={int(counts.max())}")
+    print(
+        f"gowalla: users={len(counts)} items={train.item_id.nunique()} "
+        f"median/user={int(np.median(counts))} p99={int(np.quantile(counts, 0.99))} "
+        f"max={int(counts.max())}"
+    )
     test_by = {e: set(g) for e, g in test.groupby("entity_id")["item_id"]}
     full_owned = {e: set(g) for e, g in train.groupby("entity_id")["item_id"]}
     ents = [e for e in test_by if e in full_owned]

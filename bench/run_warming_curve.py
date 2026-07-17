@@ -21,6 +21,7 @@ without re-running the slow baselines.
 Run: DATASET=movielens-1m MODELS=ease MERGE=1 \
      PYTHONPATH=src .venv/bin/python bench/run_warming_curve.py
 """
+
 from __future__ import annotations
 
 import json
@@ -49,18 +50,21 @@ def load_split(name: str, tf: float = 0.1):
     real-retail H&M log (validate_hm's loader, kagglehub cache)."""
     if name == "amazon-book-academic":
         from kindling.benchmarks.comparison import _load_academic_split
+
         b = Path("~/.cache/kindling/amazon-book").expanduser()
-        return _load_academic_split(b / "train.txt", b / "test.txt",
-                                    name=name, action_type="rate")
+        return _load_academic_split(b / "train.txt", b / "test.txt", name=name, action_type="rate")
     if name in ("hm", "instacart"):
         import sys
         from types import SimpleNamespace
+
         sys.path.insert(0, str(Path(__file__).resolve().parent))
         if name == "hm":
             import validate_hm
+
             train, test, items = validate_hm._load()
         else:
             import validate_instacart
+
             train, test, items = validate_instacart._load()
         return SimpleNamespace(train=train, test=test, items=items)
     return _load_dataset(name, test_fraction=tf)
@@ -75,6 +79,7 @@ class Kindling:
 
     def fit(self, df: pd.DataFrame):
         from kindling import Engine
+
         self._e = Engine(retrieval_budget=500, random_state=0)
         self._e.fit(df)
         return self
@@ -95,10 +100,15 @@ class Ease:
 
     def fit(self, df: pd.DataFrame):
         from kindling import Engine
+
         self._e = Engine(
-            retrieval_budget=500, random_state=0,
-            trend_alpha=0.0, user_cf_alpha=0.0, last_item_alpha=0.0,
-            transition_alpha=0.0, channel_gate=False,
+            retrieval_budget=500,
+            random_state=0,
+            trend_alpha=0.0,
+            user_cf_alpha=0.0,
+            last_item_alpha=0.0,
+            transition_alpha=0.0,
+            channel_gate=False,
         )
         self._e.fit(df)
         return self
@@ -116,10 +126,17 @@ class Cooc:
 
     def fit(self, df: pd.DataFrame):
         from kindling import Engine
+
         self._e = Engine(
-            retrieval_budget=500, random_state=0, base_scorer="cooc",
-            trend_alpha=0.0, user_cf_alpha=0.0, last_item_alpha=0.0,
-            transition_alpha=0.0, channel_gate=False, repeat_recommend=False,
+            retrieval_budget=500,
+            random_state=0,
+            base_scorer="cooc",
+            trend_alpha=0.0,
+            user_cf_alpha=0.0,
+            last_item_alpha=0.0,
+            transition_alpha=0.0,
+            channel_gate=False,
+            repeat_recommend=False,
         )
         self._e.fit(df)
         return self
@@ -151,11 +168,15 @@ def build_models(which: list[str]):
 
 def main() -> None:
     dataset = os.environ.get("DATASET", "movielens-1m")
-    fractions = [float(x) for x in os.environ.get(
-        "FRACTIONS", "0.01,0.02,0.04,0.08,0.15,0.3,0.5,0.75,1.0").split(",")]
+    fractions = [
+        float(x)
+        for x in os.environ.get("FRACTIONS", "0.01,0.02,0.04,0.08,0.15,0.3,0.5,0.75,1.0").split(",")
+    ]
     k = int(os.environ.get("K", "10"))
     max_eval = int(os.environ.get("MAX_EVAL", "1000"))
-    which = os.environ.get("MODELS", "kindling,ease,popularity,item_item_knn,implicit_als").split(",")
+    which = os.environ.get("MODELS", "kindling,ease,popularity,item_item_knn,implicit_als").split(
+        ","
+    )
     merge = os.environ.get("MERGE", "") != ""
 
     # WARM=random (default): nested random subsampling of interactions — each
@@ -175,8 +196,10 @@ def main() -> None:
     eval_entities = eval_all[::step][:max_eval]
     catalog = int(train["item_id"].nunique())
     order = np.random.default_rng(0).permutation(len(train))
-    log(f"{dataset}: warm={mode} train {len(train):,} test {len(test):,} "
-        f"eval_entities {len(eval_entities)} catalog {catalog:,} fractions {fractions}")
+    log(
+        f"{dataset}: warm={mode} train {len(train):,} test {len(test):,} "
+        f"eval_entities {len(eval_entities)} catalog {catalog:,} fractions {fractions}"
+    )
 
     REPORT_DIR.mkdir(parents=True, exist_ok=True)
     out = REPORT_DIR / f"warming_{dataset}.json"
@@ -195,10 +218,20 @@ def main() -> None:
         fresh = {(r["fraction"], r["model"]) for r in rows}
         merged = [r for r in prev_rows if (r["fraction"], r["model"]) not in fresh] + rows
         merged.sort(key=lambda r: (r["fraction"], r["model"]))
-        out.write_text(json.dumps(
-            {"dataset": dataset, "k": k, "catalog": catalog,
-             "eval": "repeat_aware" if repeat_aware else "exclude_seen",
-             "n_eval": len(eval_entities), "rows": merged}, indent=2) + "\n")
+        out.write_text(
+            json.dumps(
+                {
+                    "dataset": dataset,
+                    "k": k,
+                    "catalog": catalog,
+                    "eval": "repeat_aware" if repeat_aware else "exclude_seen",
+                    "n_eval": len(eval_entities),
+                    "rows": merged,
+                },
+                indent=2,
+            )
+            + "\n"
+        )
 
     def relevant(ent, owned_sub):
         t = test_by.get(ent, set())
@@ -228,16 +261,24 @@ def main() -> None:
                 lat.append((time.perf_counter() - r0) * 1000.0)
                 per.append((recs, rel))
             m = aggregate(per, catalog_size=catalog, k=k)
-            row = {"fraction": frac, "n_train": len(sub),
-                   "n_train_items": int(sub["item_id"].nunique()),
-                   "n_eval_nonempty": n_nonempty,
-                   "model": model.name, "fit_seconds": round(fit_s, 3),
-                   "p50_ms": round(float(np.percentile(lat, 50)), 3),
-                   "recall@k": round(m.recall_at_k, 4), "ndcg@k": round(m.ndcg_at_k, 4),
-                   "mrr": round(m.mrr, 4), "hit_rate": round(m.hit_rate, 4)}
+            row = {
+                "fraction": frac,
+                "n_train": len(sub),
+                "n_train_items": int(sub["item_id"].nunique()),
+                "n_eval_nonempty": n_nonempty,
+                "model": model.name,
+                "fit_seconds": round(fit_s, 3),
+                "p50_ms": round(float(np.percentile(lat, 50)), 3),
+                "recall@k": round(m.recall_at_k, 4),
+                "ndcg@k": round(m.ndcg_at_k, 4),
+                "mrr": round(m.mrr, 4),
+                "hit_rate": round(m.hit_rate, 4),
+            }
             rows.append(row)
-            log(f"  frac={frac:<5} {model.name:14s} fit={fit_s:6.1f}s "
-                f"ndcg={row['ndcg@k']:.4f} recall={row['recall@k']:.4f} p50={row['p50_ms']:.1f}ms")
+            log(
+                f"  frac={frac:<5} {model.name:14s} fit={fit_s:6.1f}s "
+                f"ndcg={row['ndcg@k']:.4f} recall={row['recall@k']:.4f} p50={row['p50_ms']:.1f}ms"
+            )
         flush()  # checkpoint after every fraction (survives a hot-end OOM)
 
     flush()

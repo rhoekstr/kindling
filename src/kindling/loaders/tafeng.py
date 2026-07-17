@@ -59,7 +59,7 @@ def load(data_dir: str | Path, test_fraction: float = 0.1) -> DatasetSplit:
 
     df = pd.read_csv(path)
     # Normalize column names — Kaggle file ships with mixed cases.
-    df.columns = [c.strip().upper() for c in df.columns]
+    df.columns = pd.Index([c.strip().upper() for c in df.columns])
     required = {"TRANSACTION_DT", "CUSTOMER_ID", "PRODUCT_ID"}
     if not required.issubset(df.columns):
         raise TafengDataNotAvailableError(
@@ -71,7 +71,9 @@ def load(data_dir: str | Path, test_fraction: float = 0.1) -> DatasetSplit:
     df = df.dropna(subset=["timestamp", "CUSTOMER_ID", "PRODUCT_ID"]).reset_index(drop=True)
 
     # session = (customer, transaction_day) — the natural basket grouping.
-    df["session_id"] = df["CUSTOMER_ID"].astype(str) + "_" + df["timestamp"].dt.strftime("%Y%m%d")
+    df["session_id"] = (
+        df["CUSTOMER_ID"].astype(str).str.cat(df["timestamp"].dt.strftime("%Y%m%d"), sep="_")
+    )
 
     canonical = (
         pd.DataFrame(

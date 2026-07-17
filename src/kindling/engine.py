@@ -34,6 +34,7 @@ import os
 import time
 from collections.abc import Iterable
 from dataclasses import dataclass, field
+from itertools import pairwise
 from typing import TYPE_CHECKING, Any
 
 import numpy as np
@@ -41,7 +42,7 @@ import pandas as pd
 
 from kindling._native import CORE_AVAILABLE, kindling_core
 from kindling.explain import Explanation
-from kindling.graph.cooc_transform import apply_cooc_transform, resolve_cooc_transform
+from kindling.graph.cooc_transform import resolve_cooc_transform
 from kindling.ingest.contract import canonicalize, validate_interactions
 from kindling.preprocess import preprocess_interactions, weights_of
 
@@ -483,7 +484,9 @@ class Engine:
             raise ValueError(f"repeat_freq_alpha must be >= 0 or 'auto'; got {repeat_freq_alpha!r}")
         self.repeat_freq_alpha = repeat_freq_alpha
         if calibrate_boost not in (True, False, "auto"):
-            raise ValueError(f"calibrate_boost must be True | False | 'auto'; got {calibrate_boost!r}")
+            raise ValueError(
+                f"calibrate_boost must be True | False | 'auto'; got {calibrate_boost!r}"
+            )
         self.calibrate_boost = calibrate_boost
         if cold_recency_beta < 0:
             raise ValueError(f"cold_recency_beta must be >= 0; got {cold_recency_beta!r}")
@@ -691,7 +694,9 @@ class Engine:
         if want_repeat and hasattr(kindling_core, "fit_repeat_profile"):
             ts_arg = (
                 timestamps_col
-                if timestamps_col is not None and timestamps_col.size and timestamps_col.max() > timestamps_col.min()
+                if timestamps_col is not None
+                and timestamps_col.size
+                and timestamps_col.max() > timestamps_col.min()
                 else None
             )
             rp = kindling_core.fit_repeat_profile(user_idx, item_idx, ts_arg, n_users, 2)
@@ -790,8 +795,15 @@ class Engine:
                 eff_lambda, eff_delta = self.ease_lambda, fixed_delta
             else:
                 eff_lambda, eff_delta = self._resolve_ease_hparams(
-                    user_idx, item_idx, timestamps_col, n_users, n_items,
-                    ease_weights, heuristic_lambda, fixed_delta, profile,
+                    user_idx,
+                    item_idx,
+                    timestamps_col,
+                    n_users,
+                    n_items,
+                    ease_weights,
+                    heuristic_lambda,
+                    fixed_delta,
+                    profile,
                 )
             profile["ease_delta"] = eff_delta
             t_ease = time.perf_counter()
@@ -819,8 +831,14 @@ class Engine:
         if base_scorer_used == "cooc" and self.cooc_base_transform != "raw":
             transform = resolve_cooc_transform(self.cooc_base_transform)
             item_counts = np.bincount(item_idx, minlength=n_items).astype(np.float64)
-            cooc_data = apply_cooc_transform(
-                cooc_data, cooc_indices, cooc_indptr, item_counts, n_users, transform
+            # Rust core: in-place scalar pass returning a numpy array (no ~20
+            # nnz-sized Python temporaries). Byte-identical to the former Python
+            # apply_cooc_transform (verified allclose, max|diff|=0).
+            cooc_data = np.asarray(
+                kindling_core.cooc_transform(
+                    cooc_data, cooc_indices, cooc_indptr, item_counts, transform
+                ),
+                dtype=np.float32,
             )
             profile["cooc_base_transform"] = transform
 
@@ -1386,8 +1404,13 @@ class Engine:
         def recall(lam: float, delta: float) -> float:
             b = np.asarray(
                 kindling_core.fit_ease_py(
-                    tu, ti, n_users=n_users, n_items=n_items,
-                    lambda_=lam, weights=tw, delta=delta,
+                    tu,
+                    ti,
+                    n_users=n_users,
+                    n_items=n_items,
+                    lambda_=lam,
+                    weights=tw,
+                    delta=delta,
                 ),
                 dtype=np.float32,
             )
@@ -1563,15 +1586,13 @@ class Engine:
         cut = float(np.quantile(timestamps_col, 0.85))
         is_held = timestamps_col >= cut
         order = np.argsort(user_idx, kind="stable")
-        su, si, sts, sh = (
-            user_idx[order], item_idx[order], timestamps_col[order], is_held[order]
-        )
+        su, si, sts, sh = (user_idx[order], item_idx[order], timestamps_col[order], is_held[order])
         bounds = np.flatnonzero(np.r_[True, su[1:] != su[:-1], True])
         rng = np.random.default_rng(self.random_state)
         held: list[tuple[int, set[int]]] = []
         hist_by: dict[int, list[int]] = {}
         hts_by: dict[int, list[float]] = {}
-        for a, b in zip(bounds[:-1], bounds[1:]):
+        for a, b in pairwise(bounds):
             hmask = sh[a:b]
             if hmask.all() or not hmask.any():
                 continue  # need both pre-cut history and post-cut targets
@@ -1605,12 +1626,21 @@ class Engine:
         rp = kindling_core.fit_repeat_profile(
             np.asarray(hu_list, np.int64), np.asarray(hi_list, np.int64), hts, st.n_users, 2
         )
-        full = (st.repeat_indptr, st.repeat_items, st.repeat_counts,
-                st.repeat_last_ts, st.repeat_periods, st.repeat_quality)
+        full = (
+            st.repeat_indptr,
+            st.repeat_items,
+            st.repeat_counts,
+            st.repeat_last_ts,
+            st.repeat_periods,
+            st.repeat_quality,
+        )
         native.set_repeat_profile(
-            np.asarray(rp[0], np.int64), np.asarray(rp[1], np.int64),
-            np.asarray(rp[2], np.float64), np.asarray(rp[3], np.float64),
-            np.asarray(rp[4], np.float64), np.asarray(rp[5], np.float64),
+            np.asarray(rp[0], np.int64),
+            np.asarray(rp[1], np.int64),
+            np.asarray(rp[2], np.float64),
+            np.asarray(rp[3], np.float64),
+            np.asarray(rp[4], np.float64),
+            np.asarray(rp[5], np.float64),
             cut,
         )
         idcg = [0.0] + [
@@ -1637,7 +1667,9 @@ class Engine:
         self._native = native
         self._native_built = True
         st.profile["repeat_gated"] = {
-            "kept": keep, "ndcg_on": round(on, 4), "ndcg_off": round(off, 4),
+            "kept": keep,
+            "ndcg_on": round(on, 4),
+            "ndcg_off": round(off, 4),
         }
 
     def _calibrate_boost(
@@ -1703,7 +1735,10 @@ class Engine:
                 d, ix, ip = cooc  # type: ignore[misc]
                 base_full = np.asarray(
                     kindling_core.cooccurrence_signal(
-                        d, ix, ip, owned_indices=ho.tolist(),
+                        d,
+                        ix,
+                        ip,
+                        owned_indices=ho.tolist(),
                         candidate_indices=list(range(n_core)),
                     ),
                     dtype=np.float64,
@@ -1726,7 +1761,9 @@ class Engine:
                 )
                 for (d, ix, ip) in layer_csrs
             ]
-            users.append((base_full[cand].astype(np.float64), layers, (cand == t).astype(np.float64)))
+            users.append(
+                (base_full[cand].astype(np.float64), layers, (cand == t).astype(np.float64))
+            )
         if len(users) < 50:
             return default
         z_grid = [1.5, 2.0, 2.5, 3.0, 3.5]

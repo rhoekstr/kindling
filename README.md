@@ -105,6 +105,12 @@ The recommend path is pure Rust with the GIL released for the batch path —
 single recommend dropped from ~200 ms (the earlier Python path) to
 sub-millisecond, with byte-identical rankings.
 
+Large-catalog **fit** got the same treatment (v1.0.4): the cooccurrence base is
+built and returned across the Rust boundary as zero-copy numpy arrays (not
+Python lists), and its pair accumulation is rayon-parallel over users — a fit
+that previously swap-thrashed a 24 GB box now runs in stable memory, and a
+250k-basket / 15M-interaction fit dropped 250 s → 35 s (7.2×), byte-identical.
+
 ### Serving
 
 Persist a fit as a self-contained artifact and serve it with no re-fit:

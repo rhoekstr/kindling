@@ -66,7 +66,10 @@ def create_app(artifact_path: str | None = None) -> FastAPI:
 
     @app.post("/recommend_batch")
     def recommend_batch(req: BatchReq) -> list[list[dict[str, Any]]]:
-        return [[_rec_to_dict(r) for r in recs] for recs in server.recommend_batch(req.entity_ids, req.n)]
+        return [
+            [_rec_to_dict(r) for r in recs]
+            for recs in server.recommend_batch(req.entity_ids, req.n)
+        ]
 
     @app.post("/recommend_for_items")
     def recommend_for_items(req: SeedReq) -> list[dict[str, Any]]:

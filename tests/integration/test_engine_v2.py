@@ -95,8 +95,10 @@ def test_native_engine_save_load_roundtrip(ratings, tmp_path):
         for e in pd.Index(ratings.train["entity_id"].unique())[:15]
         if (ow := st.owned_by_entity.get(e)) is not None and ow.size > 0
     ]
-    cases = [([int(x) for x in st.owned_by_entity[e]], int(st.entity_to_user_idx.get(e, -1)))
-             for e in ents]
+    cases = [
+        ([int(x) for x in st.owned_by_entity[e]], int(st.entity_to_user_idx.get(e, -1)))
+        for e in ents
+    ]
     path = str(tmp_path / "native_engine.bin")
     native.save(path)
     loaded = kindling_core.EngineState.load(path)

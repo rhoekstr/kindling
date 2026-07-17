@@ -19,7 +19,8 @@ jobs:
         with:
           python-version: "3.12"
       - uses: dtolnay/rust-toolchain@stable
-      - run: pip install -e ".[dev]"
+      # serve extra brings the typed fastapi/pydantic so serving_app type-checks.
+      - run: pip install -e ".[dev,serve]"
       - run: ruff check .
       - run: ruff format --check .
       - run: mypy

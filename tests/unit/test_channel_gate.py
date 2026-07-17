@@ -7,9 +7,7 @@ from kindling.loaders import synthetic
 
 
 def _data():
-    return synthetic.make_ratings(
-        n_entities=300, n_items=80, ratings_per_entity=20, seed=7
-    ).train
+    return synthetic.make_ratings(n_entities=300, n_items=80, ratings_per_entity=20, seed=7).train
 
 
 def test_gate_drops_overweighted_channel():

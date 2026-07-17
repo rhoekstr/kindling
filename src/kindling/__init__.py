@@ -12,7 +12,7 @@ from kindling.engine import Engine, Recommendation
 from kindling.explain import Explanation
 
 try:
-    __version__ = version("kindling")
+    __version__ = version("kindling-rec")  # the published distribution name
 except PackageNotFoundError:  # pragma: no cover - source tree / not installed
     __version__ = "0.0.0+unknown"
 

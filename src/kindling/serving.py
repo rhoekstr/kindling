@@ -112,9 +112,7 @@ class KindlingServer:
                 results[k] = self._wrap(self._native.recommend_batch(owneds, user_rows, n, 0.0)[j])
         return results
 
-    def recommend_for_items(
-        self, seed_item_ids: list[object], n: int = 10
-    ) -> list[Recommendation]:
+    def recommend_for_items(self, seed_item_ids: list[object], n: int = 10) -> list[Recommendation]:
         """Serve a new / anonymous user from ad-hoc seed items (stateless)."""
         seen: set[int] = set()
         owned: list[int] = []
@@ -186,6 +184,8 @@ class KindlingServer:
         top = np.argpartition(-pop, n_eff - 1)[:n_eff]
         top = top[np.argsort(-pop[top], kind="stable")]
         return [
-            Recommendation(item_id=self._item_ids[int(c)], score=float(pop[c]), base_kind="cold_popularity")
+            Recommendation(
+                item_id=self._item_ids[int(c)], score=float(pop[c]), base_kind="cold_popularity"
+            )
             for c in top
         ]

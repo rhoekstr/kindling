@@ -94,11 +94,13 @@ def build_native_engine(engine: Engine) -> Any | None:
         adj = st.boost_layer_adjacencies.get(name)
         if adj is not None:
             d, i, p = adj
-            boost.append((
-                np.ascontiguousarray(d, np.float32),
-                np.ascontiguousarray(i, np.int32),
-                np.ascontiguousarray(p, np.int32),
-            ))
+            boost.append(
+                (
+                    np.ascontiguousarray(d, np.float32),
+                    np.ascontiguousarray(i, np.int32),
+                    np.ascontiguousarray(p, np.int32),
+                )
+            )
     arrays["boost"] = boost
     cf = st.content_features
     content_nfeat = 0

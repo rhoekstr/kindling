@@ -51,16 +51,18 @@ def main() -> int:
     for path in sorted(OUT.glob("recbole_*.json")):
         d = json.loads(path.read_text())
         ndcg, recall, mrr = score({u: v for u, v in d["topk"].items()}, truth)
-        rows.append({
-            "model": d["model"],
-            "framework": "RecBole",
-            "ndcg@10": round(ndcg, 4),
-            "recall@10": round(recall, 4),
-            "mrr": round(mrr, 4),
-            "ndcg@10_recbole": round(d["metrics"].get("ndcg@10", float("nan")), 4),
-            "fit_seconds": d["fit_seconds"],
-            "predict_seconds": d["predict_seconds"],
-        })
+        rows.append(
+            {
+                "model": d["model"],
+                "framework": "RecBole",
+                "ndcg@10": round(ndcg, 4),
+                "recall@10": round(recall, 4),
+                "mrr": round(mrr, 4),
+                "ndcg@10_recbole": round(d["metrics"].get("ndcg@10", float("nan")), 4),
+                "fit_seconds": d["fit_seconds"],
+                "predict_seconds": d["predict_seconds"],
+            }
+        )
 
     # ── kindling on the identical train split.
     # IMPORTANT: RecBole masks BOTH train and validation items from the test
@@ -73,7 +75,9 @@ def main() -> int:
     full.columns = ["user", "item", "rating", "ts"]
     full_by = {str(u): set(map(str, g)) for u, g in full.groupby("user")["item"]}
     train_by = {str(u): set(map(str, g)) for u, g in train.groupby("entity_id")["item_id"]}
-    valid_by = {u: (full_by.get(u, set()) - train_by.get(u, set()) - truth.get(u, set())) for u in truth}
+    valid_by = {
+        u: (full_by.get(u, set()) - train_by.get(u, set()) - truth.get(u, set())) for u in truth
+    }
 
     t0 = time.perf_counter()
     eng = Engine(random_state=0).fit(train)
@@ -90,21 +94,25 @@ def main() -> int:
         for u, recs in zip(known, batch)
     }
     ndcg, recall, mrr = score(kpreds, truth)
-    rows.append({
-        "model": "kindling",
-        "framework": "kindling",
-        "ndcg@10": round(ndcg, 4),
-        "recall@10": round(recall, 4),
-        "mrr": round(mrr, 4),
-        "ndcg@10_recbole": None,
-        "fit_seconds": round(fit_s, 3),
-        "predict_seconds": round(predict_s, 3),
-        "base": st.base_scorer_used,
-    })
+    rows.append(
+        {
+            "model": "kindling",
+            "framework": "kindling",
+            "ndcg@10": round(ndcg, 4),
+            "recall@10": round(recall, 4),
+            "mrr": round(mrr, 4),
+            "ndcg@10_recbole": None,
+            "fit_seconds": round(fit_s, 3),
+            "predict_seconds": round(predict_s, 3),
+            "base": st.base_scorer_used,
+        }
+    )
 
     rows.sort(key=lambda r: -r["ndcg@10"])
     REPORTS.mkdir(parents=True, exist_ok=True)
-    (REPORTS / "recbole_comparison.json").write_text(json.dumps({"dataset": "ml-1m", "k": K, "rows": rows}, indent=2))
+    (REPORTS / "recbole_comparison.json").write_text(
+        json.dumps({"dataset": "ml-1m", "k": K, "rows": rows}, indent=2)
+    )
 
     hdr = f"{'model':10s} {'fw':9s} {'NDCG@10':>8s} {'Recall@10':>9s} {'MRR':>7s} {'fit(s)':>8s} {'pred(s)':>8s} {'xcheck':>7s}"
     print(hdr)

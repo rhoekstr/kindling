@@ -42,9 +42,9 @@ def test_out_of_range_owned_does_not_panic(native):
 
 def test_empty_and_degenerate_n(native):
     ne, n_items = native
-    assert ne.recommend([], -1, 10, 0.0)[0] == []          # no owned
-    assert ne.recommend([1, 2, 3], -1, 0, 0.0)[0] == []     # n = 0
-    big = ne.recommend([1, 2, 3], -1, 10**6, 0.0)[0]        # n >> catalog
+    assert ne.recommend([], -1, 10, 0.0)[0] == []  # no owned
+    assert ne.recommend([1, 2, 3], -1, 0, 0.0)[0] == []  # n = 0
+    big = ne.recommend([1, 2, 3], -1, 10**6, 0.0)[0]  # n >> catalog
     assert _valid(big, n_items) and len(big) <= n_items
 
 
@@ -59,7 +59,7 @@ def test_duplicate_and_mixed_owned(native):
 def test_out_of_range_user_row(native):
     ne, n_items = native
     # huge / negative user_row must not index out of the user table
-    for ur in (-1, 10**9, -10**9):
+    for ur in (-1, 10**9, -(10**9)):
         items, _s, _k = ne.recommend([1, 2, 5], ur, 10, 0.0)
         assert _valid(items, n_items)
 

@@ -191,7 +191,7 @@ def _responsibilities(
     )
     total = px.sum(axis=1, keepdims=True)
     total = np.where(total > 0, total, 1.0)
-    return px / total
+    return np.asarray(px / total)
 
 
 def _gaussian_crossover(mu_a: float, sigma_a: float, mu_b: float, sigma_b: float) -> float | None:

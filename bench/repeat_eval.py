@@ -41,7 +41,7 @@ def run(ds: str, max_users=1000):
     # dates); the regression datasets keep theirs to match reference numbers.
     items = None if repeat_aware else getattr(sp, "items", None)
     out = {}
-    for rep in ([False, True] if repeat_aware else [False]):
+    for rep in [False, True] if repeat_aware else [False]:
         eng = Engine(random_state=0, repeat_recommend=rep).fit(sp.train, item_metadata=items)
         st = eng._state
         test_by, ents = _eval_set(st, sp.test, max_users)
@@ -61,13 +61,17 @@ def run(ds: str, max_users=1000):
 
 def main(argv):
     datasets = argv[1:] or ["dunnhumby", "tafeng"]
-    print(f"{'dataset':14s} {'repeat':>7} {'active':>6} | {'excl-seen':>9} {'incl-seen(repeat-aware)':>23}")
+    print(
+        f"{'dataset':14s} {'repeat':>7} {'active':>6} | {'excl-seen':>9} {'incl-seen(repeat-aware)':>23}"
+    )
     for ds in datasets:
         out, aware = run(ds)
         for rep in sorted(out):
             ex, inc, act, rate = out[rep]
             tag = "repeat-aware" if aware else "standard"
-            print(f"{ds:14s} {rep!s:>7} {act!s:>6} | {ex:>9.4f} {inc:>23.4f}   ({tag}, rate={rate:.2f})")
+            print(
+                f"{ds:14s} {rep!s:>7} {act!s:>6} | {ex:>9.4f} {inc:>23.4f}   ({tag}, rate={rate:.2f})"
+            )
         print()
 
 
