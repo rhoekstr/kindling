@@ -31,8 +31,8 @@ dev = [
     "pytest>=8.0",
     "pytest-cov>=5.0",
     "hypothesis>=6.100",
-    "ruff>=0.5",
-    "mypy>=1.11",
+    "ruff>=0.5,<0.16",
+    "mypy>=1.11,<2",
     "pandas-stubs",
     "types-toml",
 ]
@@ -115,7 +115,10 @@ ignore = [
 "src/kindling/benchmarks/**" = ["PLR2004"]
 
 [tool.mypy]
-python_version = "3.11"
+# 3.12, not the 3.11 floor: current numpy ships PEP 695 `type` statements in its
+# stubs, which mypy only parses under a >=3.12 target. Runtime still supports
+# 3.11 (requires-python) and ruff's py311 target guards 3.11 syntax compat.
+python_version = "3.12"
 strict = true
 warn_unreachable = true
 disallow_untyped_defs = true

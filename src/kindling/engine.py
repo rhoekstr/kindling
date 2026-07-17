@@ -34,6 +34,7 @@ import os
 import time
 from collections.abc import Iterable
 from dataclasses import dataclass, field
+from itertools import pairwise
 from typing import TYPE_CHECKING, Any
 
 import numpy as np
@@ -1591,7 +1592,7 @@ class Engine:
         held: list[tuple[int, set[int]]] = []
         hist_by: dict[int, list[int]] = {}
         hts_by: dict[int, list[float]] = {}
-        for a, b in zip(bounds[:-1], bounds[1:]):
+        for a, b in pairwise(bounds):
             hmask = sh[a:b]
             if hmask.all() or not hmask.any():
                 continue  # need both pre-cut history and post-cut targets
