@@ -10,6 +10,7 @@ readme = "README.md"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
 requires-python = ">=3.11"
+keywords = ["recommender-system", "recommendations", "collaborative-filtering", "machine-learning", "rust"]
 authors = [{ name = "Robert Hoekstra", email = "rhoekstr@gmail.com" }]
 maintainers = [{ name = "Awry Labs", email = "rhoekstr@gmail.com" }]
 classifiers = [
@@ -56,7 +57,9 @@ personas = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/rhoekstr/kindling"
+Homepage = "https://awrylabs.com/kindling.html"
+Repository = "https://github.com/rhoekstr/kindling"
+Documentation = "https://github.com/rhoekstr/kindling/blob/master/docs/README.md"
 Issues = "https://github.com/rhoekstr/kindling/issues"
 "Awry Labs" = "https://awrylabs.com"
 "Gravel" = "https://awrylabs.com/gravel.html"

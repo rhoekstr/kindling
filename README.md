@@ -5,7 +5,9 @@ loop, no GPU. One fused base score per (user, item) built from EASE /
 wilson-cooccurrence plus auto-gated z-normalized channels (trend,
 last-item, transitions, user-CF), with a Rust core for the numerics.
 
-**Design goals (learned the hard way — see [`docs/EXPERIMENTS.md`](docs/EXPERIMENTS.md)):**
+[Project page](https://awrylabs.com/kindling.html) · [Documentation](https://github.com/rhoekstr/kindling/blob/master/docs/README.md) · [API reference](https://github.com/rhoekstr/kindling/blob/master/docs/REFERENCE.md) · [Results](https://github.com/rhoekstr/kindling/blob/master/docs/RESULTS.md) · [PyPI](https://pypi.org/project/kindling-rec/)
+
+**Design goals (learned the hard way — see [`docs/EXPERIMENTS.md`](https://github.com/rhoekstr/kindling/blob/master/docs/EXPERIMENTS.md)):**
 1. **A wheel that imports is a wheel that works.** numpy / pandas / scipy
    only; the linear algebra that matters (the EASE inversion) runs on a
    pure-Rust core (`kindling_core`). No PyTorch, no BLAS system deps.
@@ -61,11 +63,11 @@ the trend channel needs timestamps; transitions additionally need the
 data not to be a rating-burst; user-CF activates only on sparse-history
 data; rating-weighting engages only when true ratings are present. Each
 decision is made from the data at `fit()` time. See
-[`docs/REFERENCE.md`](docs/REFERENCE.md) §2 for the gate table.
+[`docs/REFERENCE.md`](https://github.com/rhoekstr/kindling/blob/master/docs/REFERENCE.md) §2 for the gate table.
 
 ## Where it stands (full-ranking NDCG@10, engine defaults)
 
-> Full results — discovery growth **and** the repeat-regime dominance — in [`docs/RESULTS.md`](docs/RESULTS.md).
+> Full results — discovery growth **and** the repeat-regime dominance — in [`docs/RESULTS.md`](https://github.com/rhoekstr/kindling/blob/master/docs/RESULTS.md).
 
 | dataset | NDCG@10 | notes |
 |---|---:|---|
@@ -77,21 +79,21 @@ decision is made from the data at `fit()` time. See
 Strongest personalized model on all four; beats implicit ALS everywhere;
 wins cold-*user* buckets on cold-heavy catalogs. The full benchmark
 record — including the negative results, which are half the value — is in
-[`docs/EXPERIMENTS.md`](docs/EXPERIMENTS.md).
+[`docs/EXPERIMENTS.md`](https://github.com/rhoekstr/kindling/blob/master/docs/EXPERIMENTS.md).
 
 On **repeat-regime** datasets (grocery/retail), a held-out gate turns on reorder
 recommendation; under repeat-aware eval kindling separates from the field —
 e.g. Dunnhumby 0.48 NDCG@10 vs ~0.05 for every baseline — while correctly
 *declining* on fake-repeat data like Steam (re-logs aren't repurchase). See
-[`docs/REPEAT-GATE.md`](docs/REPEAT-GATE.md). An opt-in EASE+ (EDLAE) base is
-available but off by default ([`docs/EASE-VARIANTS-ASSESSMENT.md`](docs/EASE-VARIANTS-ASSESSMENT.md)).
+[`docs/REPEAT-GATE.md`](https://github.com/rhoekstr/kindling/blob/master/docs/REPEAT-GATE.md). An opt-in EASE+ (EDLAE) base is
+available but off by default ([`docs/EASE-VARIANTS-ASSESSMENT.md`](https://github.com/rhoekstr/kindling/blob/master/docs/EASE-VARIANTS-ASSESSMENT.md)).
 
 ### Growth curves
 
 How accuracy grows from cold to hot, against the standard baselines
 (`bench/plot_growth_curves.py`):
 
-![growth curves](bench/reports/growth_curves_grid.png)
+![growth curves](https://raw.githubusercontent.com/rhoekstr/kindling/master/bench/reports/growth_curves_grid.png)
 
 ### Serving performance (native engine, `bench/final_state_perf.py`)
 
