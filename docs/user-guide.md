@@ -23,7 +23,7 @@ configure for the common case.
 from kindling import Engine
 from kindling.loaders import movielens
 
-interactions = movielens.load_1m()   # entity_id, item_id, timestamp, rating
+interactions = movielens.load_1m().train  # entity_id, item_id, timestamp, rating
 
 engine = Engine()
 engine.fit(interactions)

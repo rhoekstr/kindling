@@ -28,7 +28,7 @@ pip install -e ".[dev,bench]"      # + benchmark harness
 from kindling import Engine
 from kindling.loaders import movielens
 
-interactions = movielens.load_1m()       # entity_id, item_id, timestamp[, rating]
+interactions = movielens.load_1m().train  # entity_id, item_id, timestamp[, rating]
 
 engine = Engine()
 engine.fit(interactions)
@@ -49,8 +49,8 @@ seed items with no per-user training — and a zero/all-unknown seed set
 falls back to popularity:
 
 ```python
-engine.recommend_for_items(item_ids=[101, 205], n=10)   # personalized from seeds
-engine.recommend_for_items(item_ids=[], n=10)           # → popularity fallback
+engine.recommend_for_items(seed_item_ids=[101, 205], n=10)  # personalized from seeds
+engine.recommend_for_items(seed_item_ids=[], n=10)          # → popularity fallback
 ```
 
 ## Intelligent activation
