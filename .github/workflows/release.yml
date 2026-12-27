@@ -25,7 +25,7 @@ jobs:
       matrix:
         platform:
           - { runner: ubuntu-latest,  target: x86_64,   label: linux-x86_64  }
-          - { runner: macos-14,       target: aarch64,  label: macos-arm64   }
+          - { runner: macos-latest,   target: aarch64,  label: macos-arm64   }
           - { runner: windows-latest, target: x86_64,   label: windows-x86_64 }
     steps:
       - uses: actions/checkout@v4

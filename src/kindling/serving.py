@@ -8,7 +8,7 @@ mappings). Load the artifact in a serving process and call ``recommend`` /
 dependencies (pandas, the eval harness) required.
 
 The class has no web-framework dependency; ``kindling.serving_app`` is a thin
-FastAPI example built on top (``pip install 'kindling[serve]'``).
+FastAPI example built on top (``pip install 'kindling-rec[serve]'``).
 
     from kindling import Engine
     from kindling.serving import KindlingServer

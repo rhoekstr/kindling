@@ -3,7 +3,7 @@
 
 Install the optional deps and point at a saved artifact directory::
 
-    pip install 'kindling[serve]'
+    pip install 'kindling-rec[serve]'
     KINDLING_ARTIFACT=artifact/ uvicorn kindling.serving_app:app
 
 Endpoints:
@@ -25,7 +25,7 @@ try:
     from pydantic import BaseModel
 except ImportError as exc:  # pragma: no cover - optional dependency
     raise ImportError(
-        "kindling.serving_app needs FastAPI + pydantic — `pip install 'kindling[serve]'`."
+        "kindling.serving_app needs FastAPI + pydantic — `pip install 'kindling-rec[serve]'`."
     ) from exc
 
 from kindling.serving import KindlingServer
