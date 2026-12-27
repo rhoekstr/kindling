@@ -41,6 +41,7 @@ serve = [
     "uvicorn>=0.29",
 ]
 bench = [
+    "certifi>=2024.7",  # lets the MovieLens download work where the system's own list is behind
     "requests>=2.31",
     "tqdm>=4.66",
     "matplotlib>=3.8",
@@ -131,6 +132,7 @@ module = [
     "kindling_core",        # PyO3 Rust extension — no py.typed stubs
     "kindling._core",
     "sklearn.*",            # optional metadata-smoothing dose fit — no stubs
+    "certifi.*",            # optional, for the MovieLens download
     "implicit.*",           # bench-only ALS baseline (run_warming_curve) — no stubs
 ]
 ignore_missing_imports = true

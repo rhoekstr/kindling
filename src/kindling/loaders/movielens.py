@@ -11,6 +11,9 @@ from __future__ import annotations
 
 import hashlib
 import os
+import shutil
+import ssl
+import urllib.error
 import urllib.request
 import warnings
 import zipfile
@@ -68,6 +71,39 @@ def _verify_or_warn(path: Path, expected: str) -> None:
         raise RuntimeError(f"Checksum mismatch for {path.name}: expected {expected}, got {actual}")
 
 
+def _ssl_context() -> ssl.SSLContext:
+    """The system's trusted certificates, plus certifi's list when it is installed.
+
+    Some Linux systems don't trust the authority behind files.grouplens.org yet.
+    """
+    context = ssl.create_default_context()
+    try:
+        import certifi
+    except ImportError:
+        return context
+    context.load_verify_locations(certifi.where())
+    return context
+
+
+def _fetch(url: str, path: Path) -> None:
+    """Download url to path. A download that stops halfway leaves nothing at path."""
+    partial = path.with_name(path.name + ".part")
+    try:
+        with (
+            urllib.request.urlopen(url, timeout=60, context=_ssl_context()) as response,
+            partial.open("wb") as f,
+        ):
+            shutil.copyfileobj(response, f)
+    except urllib.error.URLError as e:
+        if isinstance(e.reason, ssl.SSLCertVerificationError):
+            raise RuntimeError(
+                f"This system doesn't trust the certificate of {url}. "
+                "Run `pip install --upgrade certifi` and try again."
+            ) from e
+        raise
+    partial.replace(path)
+
+
 def _download(cache_dir: Path | None = None) -> Path:
     """Download the ML-1M zip to the cache dir and return the extracted path."""
     cache = _cache_dir(cache_dir)
@@ -76,7 +112,7 @@ def _download(cache_dir: Path | None = None) -> Path:
 
     if not extracted.exists():
         if not zip_path.exists():
-            urllib.request.urlretrieve(ML_1M_URL, zip_path)
+            _fetch(ML_1M_URL, zip_path)
         _verify_or_warn(zip_path, ML_1M_SHA256)
         with zipfile.ZipFile(zip_path) as zf:
             zf.extractall(cache)
