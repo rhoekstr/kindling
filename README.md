@@ -124,7 +124,7 @@ server.recommend("user-42", n=10)
 ```
 
 A FastAPI example (`kindling.serving_app`) ships behind the optional
-`serve` extra: `pip install 'kindling[serve]'`.
+`serve` extra: `pip install 'kindling-rec[serve]'`.
 
 ## Project layout
 
