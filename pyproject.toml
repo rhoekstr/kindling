@@ -5,7 +5,7 @@ build-backend = "maturin"
 [project]
 name = "kindling-rec"
 version = "1.0.4"
-description = "A hybrid recommender system that grows with your data"
+description = "A recommender system for Python that grows with your data: closed-form, no training loop, no GPU"
 readme = "README.md"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
