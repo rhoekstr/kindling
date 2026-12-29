@@ -165,7 +165,24 @@ class EngineState:
 
 
 class Engine:
-    """The recommender engine. Fit on an interaction frame, then ``recommend``."""
+    """The recommender engine. Fit on an interaction frame, then ``recommend``.
+
+    The defaults suit almost every dataset: ``fit`` picks the scoring layers from the
+    data, and ``activation_plan`` says which. The setting most likely to surprise is
+    ``repeat_recommend``. On ``"auto"``, items a person already has can be recommended
+    again when the data shows repeat purchases; ``False`` never does.
+
+    Example::
+
+        orders = pd.DataFrame(
+            {
+                "entity_id": ["ana", "ana", "ben", "ben", "cho"],
+                "item_id": ["coffee", "filters", "coffee", "mug", "coffee"],
+            }
+        )
+        engine = Engine().fit(orders)
+        [rec.item_id for rec in engine.recommend("cho", n=2)]
+    """
 
     def __init__(
         self,
@@ -615,6 +632,22 @@ class Engine:
         interactions: pd.DataFrame,
         item_metadata: pd.DataFrame | None = None,
     ) -> Engine:
+        """Learn from a table of interactions and return this engine.
+
+        ``interactions`` has one row per event, such as one product in one order:
+
+        - ``entity_id`` (required): the person. Text or numbers, never null.
+        - ``item_id`` (required): the product. Text or numbers, never null.
+        - ``timestamp`` (optional): when, as dates or anything ``pd.to_datetime``
+          reads. Turns on recent trends and lets the repeat setting check itself.
+        - ``rating`` (optional): a number. Leave it out if you have no real ratings.
+
+        ``item_metadata`` (optional) has an ``item_id`` column and any others. It
+        makes items nobody has bought yet available to ``cold_slots``.
+
+        Raises ``InteractionContractError`` (a ``ValueError``) naming the problem if
+        the table doesn't fit.
+        """
         t0 = time.perf_counter()
         # Same contract as v1: validate → canonicalize → preprocess.
         schema = validate_interactions(interactions)
@@ -1233,6 +1266,13 @@ class Engine:
     # ------------------------------------------------------------------
 
     def recommend(self, entity_id: object, n: int = 10) -> list[Recommendation]:
+        """Up to ``n`` items for one person from the fitted data, best first.
+
+        Returns ``[]`` for a person who isn't in the data; use
+        :meth:`recommend_for_items` for them. Scores rank this list only: they are
+        not probabilities, can be negative, and don't compare between people. For
+        many people, :meth:`recommend_batch` is much faster than a loop.
+        """
         if self._state is None:
             raise RuntimeError("Engine not fitted. Call .fit(interactions) first.")
         st = self._state

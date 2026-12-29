@@ -1,16 +1,19 @@
 # kindling — User Guide
 
-A practical guide to the kindling recommender (v0.2, the consolidated v2
-engine). For the architecture and the empirical record see
+A practical guide to the kindling recommender. For the architecture and the empirical record see
 [`REFERENCE.md`](REFERENCE.md); for a one-page system overview see
 [`PRODUCTION-SYSTEM.md`](PRODUCTION-SYSTEM.md).
 
 ## Install
 
 ```bash
-pip install -e ".[dev]"        # core + dev tooling
-pip install -e ".[dev,bench]"  # + benchmark harness
+pip install kindling-rec       # import it as `kindling`
 ```
+
+Plain `kindling` on PyPI is an unrelated package. To work on kindling itself, use
+`pip install -e ".[dev]"` from a checkout, which needs a Rust toolchain.
+
+Complete programs for the common jobs are in [`examples/`](../examples/).
 
 ## Fit and recommend
 
@@ -29,12 +32,23 @@ engine = Engine()
 engine.fit(interactions)
 
 for rec in engine.recommend(entity_id=42, n=10):
-    print(rec.item_id, rec.score, rec.explanation)
+    print(rec.item_id, rec.score, rec.base_kind)
 ```
 
-A `Recommendation` carries `item_id`, `score`, `base_kind` (which base
-scored it), and an `explanation`. For just the ids:
+A `Recommendation` carries `item_id`, `score` and `base_kind` (which base
+scored it). Its `explanation` field is reserved and always `None` today; see
+`activation_plan` below for what the engine did. Scores rank one person's list:
+they are not probabilities and don't compare between people. For just the ids:
 `[r.item_id for r in engine.recommend(entity_id=42, n=10)]`.
+
+A person who isn't in the training data gets an empty list from `recommend`.
+
+## Things people buy again
+
+By default (`repeat_recommend="auto"`) items a person already has can be recommended
+again, but only if at least 5% of the rows are repeats. With timestamps, at least 50
+people to test on and a catalog of up to `ease_max_items`, a held-out test must also show
+that it helps. `Engine(repeat_recommend=False)` never recommends something a person already has. See [REPEAT-GATE.md](REPEAT-GATE.md).
 
 ## New / anonymous users
 

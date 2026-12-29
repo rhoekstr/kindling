@@ -1,11 +1,124 @@
 # kindling
 
-A hybrid recommender that grows with your data — closed-form, no training
-loop, no GPU. One fused base score per (user, item) built from EASE /
-wilson-cooccurrence plus auto-gated z-normalized channels (trend,
-last-item, transitions, user-CF), with a Rust core for the numerics.
+A Python recommender system for orders, clicks, plays and ratings. It learns
+from who bought what, with no training loop and no GPU.
 
 [Project page](https://awrylabs.com/kindling.html) · [Documentation](https://github.com/rhoekstr/kindling/blob/master/docs/README.md) · [API reference](https://github.com/rhoekstr/kindling/blob/master/docs/REFERENCE.md) · [Results](https://github.com/rhoekstr/kindling/blob/master/docs/RESULTS.md) · [PyPI](https://pypi.org/project/kindling-rec/)
+
+## Install
+
+```bash
+pip install kindling-rec
+```
+
+The package is **`kindling-rec`**, and you import it as `kindling`. Plain `kindling`
+on PyPI is somebody else's unrelated package.
+
+## From your own orders
+
+One row per product per order. Ids can be text or numbers.
+
+```python
+import pandas as pd
+from kindling import Engine
+
+orders = pd.DataFrame(
+    [
+        ("ana", "coffee", "2026-01-03"),
+        ("ana", "filters", "2026-01-03"),
+        ("ana", "mug", "2026-02-10"),
+        ("ben", "coffee", "2026-01-05"),
+        ("ben", "filters", "2026-01-20"),
+        ("ben", "grinder", "2026-02-02"),
+        ("cho", "tea", "2026-01-07"),
+        ("cho", "teapot", "2026-01-07"),
+        ("cho", "honey", "2026-02-14"),
+        ("dee", "tea", "2026-01-11"),
+        ("dee", "honey", "2026-01-30"),
+        ("eli", "coffee", "2026-02-01"),
+        ("eli", "mug", "2026-02-20"),
+    ],
+    columns=["customer", "product", "ordered_at"],
+)
+
+# Kindling looks for these three names. Only timestamp is optional.
+interactions = orders.rename(
+    columns={"customer": "entity_id", "product": "item_id", "ordered_at": "timestamp"}
+)
+
+engine = Engine().fit(interactions)
+
+for rec in engine.recommend("eli", n=3):
+    print(rec.item_id, round(rec.score, 2))  # filters comes first
+
+# Many people at once, which is much faster than a loop.
+batches = engine.recommend_batch(["ana", "ben", "cho"], n=3)
+
+# Somebody who isn't in the orders yet, from what is in their basket.
+engine.recommend_for_items(["tea", "honey"], n=3)
+```
+
+For your own file, start from `orders = pd.read_csv("orders.csv")`. Add a numeric
+`rating` column if you have real ratings.
+
+## Does it beat best sellers?
+
+You can't tell by looking, so measure it. Hide the most recent orders, recommend
+from the rest, and count how many people went on to buy something on their list:
+
+```python
+from kindling.benchmarks.baselines import PopularityBaseline
+
+# First purchases only, so both lists are judged on finding something new.
+data = interactions.assign(timestamp=pd.to_datetime(interactions["timestamp"]))
+data = data.sort_values("timestamp").drop_duplicates(["entity_id", "item_id"])
+
+cutoff = data["timestamp"].quantile(0.8)  # split by date, never at random
+past, future = data[data["timestamp"] <= cutoff], data[data["timestamp"] > cutoff]
+future = future[future["entity_id"].isin(past["entity_id"])]
+bought = future.groupby("entity_id")["item_id"].agg(set)
+
+engine_past = Engine().fit(past)
+best_sellers = PopularityBaseline().fit(past)
+
+ours = [{r.item_id for r in recs} for recs in engine_past.recommend_batch(bought.index, n=10)]
+theirs = [set(best_sellers.recommend(person, n=10)) for person in bought.index]
+
+print("people:      ", len(bought))
+print("Kindling:    ", sum(bool(a & b) for a, b in zip(ours, bought)) / len(bought))
+print("best sellers:", sum(bool(a & b) for a, b in zip(theirs, bought)) / len(bought))
+```
+
+Use a few hundred people or more: the 13 rows above are far too few for the answer to
+mean anything. If Kindling isn't clearly ahead, use the best sellers.
+
+## Good to know
+
+- **Things a person already bought can come back.** If at least 5% of your rows are
+  repeat purchases, Kindling may recommend buying again. With dates, enough people (50 or
+  more) and up to 20,000 products, it first checks on held-out orders that this helps.
+  `Engine(repeat_recommend=False)` turns it off.
+- **People who aren't in the data** get an empty list from `engine.recommend`. Use
+  `recommend_for_items`, which leans on best sellers when it knows only one or two items
+  and returns best sellers when it knows none.
+- **Scores only rank one list.** They aren't probabilities or predicted ratings, can be
+  negative, and don't compare between people.
+- **Dates help.** With a `timestamp` column, recent trends count too.
+
+**Use something else** when you have very little data (best sellers win there), when what
+matters is the exact next step in a sequence, or when you need a predicted star rating.
+
+Complete programs, run by the tests:
+[recommend from orders](https://github.com/rhoekstr/kindling/blob/master/examples/recommend_from_orders.py) ·
+[compare with best sellers](https://github.com/rhoekstr/kindling/blob/master/examples/compare_with_best_sellers.py) ·
+[save, load and serve](https://github.com/rhoekstr/kindling/blob/master/examples/serve_recommendations.py)
+
+## How it works
+
+One fused base score per (user, item) built from EASE / wilson-cooccurrence plus
+auto-gated z-normalized channels (trend, last-item, transitions, user-CF). It is served
+end-to-end by the Rust core (`kindling_core`): a single recommend is sub-millisecond on
+MovieLens-1M, and batches run in parallel with the GIL released.
 
 **Design goals (learned the hard way — see [`docs/EXPERIMENTS.md`](https://github.com/rhoekstr/kindling/blob/master/docs/EXPERIMENTS.md)):**
 1. **A wheel that imports is a wheel that works.** numpy / pandas / scipy
@@ -15,45 +128,6 @@ last-item, transitions, user-CF), with a Rust core for the numerics.
    complexity.** Every channel is closed-form or a counting statistic;
    every channel is activated by a measurable property of the data; every
    gate exists because the ungated version measurably hurt somewhere.
-
-## Install
-
-```bash
-pip install kindling-rec           # from PyPI
-pip install -e ".[dev]"            # dev / from source
-pip install -e ".[dev,bench]"      # + benchmark harness
-```
-
-## Quickstart
-
-```python
-from kindling import Engine
-from kindling.loaders import movielens
-
-interactions = movielens.load_1m().train  # entity_id, item_id, timestamp[, rating]
-
-engine = Engine()
-engine.fit(interactions)
-
-for rec in engine.recommend(entity_id=42, n=10):
-    print(rec.item_id, rec.score, rec.base_kind)
-
-# Many users at once — runs in parallel in the Rust core (GIL released).
-batches = engine.recommend_batch([42, 99, 7], n=10)
-```
-
-Recommendation is served end-to-end by the Rust core (`kindling_core`): the
-EASE/cooc base, the channel blend, the boost layer, and cold-slots all run
-natively. Single recommend is sub-millisecond; batch is the parallel path.
-
-**New / anonymous users** (absent from training) are served from ad-hoc
-seed items with no per-user training — and a zero/all-unknown seed set
-falls back to popularity:
-
-```python
-engine.recommend_for_items(seed_item_ids=[101, 205], n=10)  # personalized from seeds
-engine.recommend_for_items(seed_item_ids=[], n=10)          # → popularity fallback
-```
 
 ## Intelligent activation
 
@@ -67,7 +141,7 @@ decision is made from the data at `fit()` time. See
 
 ## Where it stands (full-ranking NDCG@10, engine defaults)
 
-> Full results — discovery growth **and** the repeat-regime dominance — in [`docs/RESULTS.md`](https://github.com/rhoekstr/kindling/blob/master/docs/RESULTS.md).
+> Full results, including where it doesn't win, in [`docs/RESULTS.md`](https://github.com/rhoekstr/kindling/blob/master/docs/RESULTS.md).
 
 | dataset | NDCG@10 | notes |
 |---|---:|---|
@@ -76,15 +150,19 @@ decision is made from the data at `fit()` time. See
 | steam (realistic tier) | 0.066 | open-catalog + cold slots |
 | amazon-book-chrono | 0.032 | timestamps activate trend/transitions |
 
-Strongest personalized model on all four; beats implicit ALS everywhere;
-wins cold-*user* buckets on cold-heavy catalogs. The full benchmark
+Against popularity, item-item kNN and implicit ALS on the same data, Kindling
+scores highest on MovieLens-1M, Amazon Beauty and Steam. For books the comparison
+uses a different split (`amazon-book-academic`), where it is about level with
+item-item kNN and well ahead of ALS. It also leads for people with short histories
+on Steam and Amazon Beauty. The full benchmark
 record — including the negative results, which are half the value — is in
 [`docs/EXPERIMENTS.md`](https://github.com/rhoekstr/kindling/blob/master/docs/EXPERIMENTS.md).
 
-On **repeat-regime** datasets (grocery/retail), a held-out gate turns on reorder
-recommendation; under repeat-aware eval kindling separates from the field —
-e.g. Dunnhumby 0.48 NDCG@10 vs ~0.05 for every baseline — while correctly
-*declining* on fake-repeat data like Steam (re-logs aren't repurchase). See
+Where people buy the same things again (grocery, retail), Kindling can put those in
+the same list as new finds, timed to when each is due: 0.48 NDCG@10 on Dunnhumby,
+against about 0.05 for popularity, kNN and ALS, which never suggest something a person
+already has. On Steam, where
+"repeats" are replays rather than purchases, a held-out test turns repeats off. See
 [`docs/REPEAT-GATE.md`](https://github.com/rhoekstr/kindling/blob/master/docs/REPEAT-GATE.md). An opt-in EASE+ (EDLAE) base is
 available but off by default ([`docs/EASE-VARIANTS-ASSESSMENT.md`](https://github.com/rhoekstr/kindling/blob/master/docs/EASE-VARIANTS-ASSESSMENT.md)).
 
@@ -122,13 +200,23 @@ from kindling.serving import KindlingServer
 KindlingServer.from_engine(engine).save("artifact/")
 # ── in the serving process ──
 server = KindlingServer.load("artifact/")
-server.recommend("user-42", n=10)
+server.recommend("eli", n=10)
 ```
+
+Load only artifacts you saved yourself: they use pickle, which can run code. Unlike
+`engine.recommend`, the server answers an unknown person with best sellers.
 
 A FastAPI example (`kindling.serving_app`) ships behind the optional
 `serve` extra: `pip install 'kindling-rec[serve]'`.
 
-## Project layout
+## Working on Kindling
+
+```bash
+pip install -e ".[dev]"            # from source; needs a Rust toolchain
+pip install -e ".[dev,bench]"      # + benchmark harness
+```
+
+What changed in each version is in the [changelog](https://github.com/rhoekstr/kindling/blob/master/CHANGELOG.md).
 
 ```
 src/kindling/      library source (engine, serving, Rust bindings, loaders)
@@ -136,6 +224,7 @@ native/kindling_core/  Rust core (EASE, cooccurrence, channel blend, recommend)
 bench/             regression gate (bench/verify.py) + frozen reports + plots
 docs/              RESULTS.md (what it brings) · REFERENCE.md (architecture) ·
                    EXPERIMENTS.md (record) · LESSONS.md (what the build taught)
+examples/          complete programs, run by the tests
 tests/             unit, property, integration
 ```
 

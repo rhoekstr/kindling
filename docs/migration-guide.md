@@ -22,7 +22,7 @@ Notes:
 - LightFM's timestamped recency (via user/item features) becomes
   automatic trend/transition signals once you include a `timestamp` column.
 - LightFM returns scalar scores; kindling returns `Recommendation`
-  objects with `score`, `base_kind`, and `explanation`. If you only need
+  objects with `item_id`, `score` and `base_kind`. If you only need
   the ids, use `[r.item_id for r in engine.recommend(...)]`.
 - WARP sampling has no direct analog — kindling has no training objective;
   the EASE/wilson base is closed-form and the channels are counting
