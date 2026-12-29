@@ -1,0 +1,46 @@
+{
+  "question": "Does the default Engine beat recommending each person's own most-bought items?",
+  "metric": "NDCG@10, repeat-aware (reorders count)",
+  "protocol": "load_split(ds, 0.1); 1,500 people, seed 0; Engine(random_state=0)",
+  "rows": [
+    {
+      "dataset": "dunnhumby",
+      "kindling": 0.475,
+      "buy_it_again": 0.4728,
+      "n_items": 88427,
+      "repeat_rate": 0.449,
+      "held_out_test": "skipped, catalog over ease_max_items",
+      "run": "2026-12-29"
+    },
+    {
+      "dataset": "tafeng",
+      "kindling": 0.1263,
+      "buy_it_again": 0.1101,
+      "n_items": 23698,
+      "repeat_rate": 0.085,
+      "held_out_test": "skipped, catalog over ease_max_items",
+      "run": "2026-12-29"
+    },
+    {
+      "dataset": "retailrocket",
+      "kindling": 0.082,
+      "buy_it_again": 0.158,
+      "n_items": 224180,
+      "repeat_rate": 0.223,
+      "held_out_test": "skipped, catalog over ease_max_items",
+      "run": "2026-12-29"
+    },
+    {
+      "dataset": "instacart",
+      "kindling": 0.357,
+      "buy_it_again": 0.387,
+      "run": "2026-06, not rerun; docs/REPEAT-FREQ-LAYER.md, alpha=50 (the default)"
+    },
+    {
+      "dataset": "gowalla",
+      "kindling": 0.168,
+      "buy_it_again": 0.235,
+      "run": "2026-06, not rerun; docs/REPEAT-FREQ-LAYER.md, alpha=50 (the default)"
+    }
+  ]
+}

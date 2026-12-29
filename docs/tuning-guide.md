@@ -58,13 +58,14 @@ rating-burst, or a history length on the wrong side of the gate.
 
 For grocery / retail / replenishment data, kindling re-surfaces the items a user
 re-buys — the single biggest signal there, which the seen-item mask normally
-hides. This is **on by default via a held-out gate**: it activates only where
-recommending repeats strictly helps a held-out, so it lifts genuine repurchase
-data and *declines* fake-repeat data (e.g. game re-logs) on its own.
+hides. It turns on when at least 5% of rows are repeats. With timestamps and up to
+`ease_max_items` items, a **held-out test** must also show that it helps, which
+*declines* fake-repeat data such as game re-logs. On a larger catalog that test is
+skipped, so set `repeat_recommend=False` if your repeats aren't real purchases.
 
 | knob | default | when to touch |
 |---|---|---|
-| `repeat_recommend` | `"auto"` | `True` forces it on (skips the gate); `False` off. Leave on auto. |
+| `repeat_recommend` | `"auto"` | `True` forces it on (skips the gate); `False` off. Auto is right for most data. |
 | `repeat_min_rate` | 0.05 | the cheap pre-filter before the held-out gate runs |
 | `repeat_freq_alpha` | `"auto"` (50) | how strongly reorder frequency drives the ranking |
 

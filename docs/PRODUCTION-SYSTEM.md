@@ -5,7 +5,7 @@
 > value it adds (and where it adds none), what's noteworthy, and the
 > measured numbers. The full experiment record (what was tried and why,
 > including the negatives) is the addendum in [`EXPERIMENTS.md`](EXPERIMENTS.md),
-> and the headline numbers — discovery growth + the repeat-regime dominance — are
+> and the headline numbers, for discovery and for repeat purchases, are
 > in [`RESULTS.md`](RESULTS.md).
 
 ## 1. What it is
@@ -53,8 +53,9 @@ vs popularity, item-item kNN, and implicit ALS across four datasets;
 `bench/reports/warming_*`, `user_warmth_*`):
 
 **Where it adds value:**
-- **Strongest personalized model on all four datasets** at full data, and it
-  **beats trained MF (ALS) everywhere**.
+- **Ahead of popularity, item-item kNN and ALS on three of the four** (ml1m, beauty,
+  steam) at full data. On amazon-book-academic it is about level with item-item kNN.
+  It **beats trained MF (ALS) on all four**.
 - **Cold *users* on cold-heavy catalogs** — on steam it leads every history
   bucket *including the coldest*, beating even the popularity prior (1–4
   items: **0.053 vs ALS 0.019, +180%**); on beauty its margin is largest on
