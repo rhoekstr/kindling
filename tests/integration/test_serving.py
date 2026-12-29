@@ -55,3 +55,36 @@ def test_server_cold_and_seed_paths(fitted, tmp_path):
     assert 0 < len(recs) <= 10
     # empty seeds -> popularity
     assert all(r.base_kind == "cold_popularity" for r in server.recommend_for_items([], 5))
+
+
+class _CountingNative:
+    """Forwards to the real native engine, counting the batch calls."""
+
+    def __init__(self, native):
+        self._native = native
+        self.batch_calls = 0
+
+    def recommend_batch(self, *args):
+        self.batch_calls += 1
+        return self._native.recommend_batch(*args)
+
+
+def test_server_batch_makes_one_native_call(fitted):
+    # The native call answers for everyone at once. Calling it per person gives the
+    # same answers but makes a batch quadratic in the number of people.
+    eng, s = fitted
+    server = KindlingServer.from_engine(eng)
+    counting = _CountingNative(server._native)
+    server._native = counting
+    ents = list(pd.Index(s.train["entity_id"].unique()))[:25]
+
+    batch = server.recommend_batch([ents[0], "__nobody__", *ents[1:]], 10)
+
+    assert counting.batch_calls == 1
+    # A person with no history in the middle must not shift anyone else's result.
+    assert all(r.base_kind == "cold_popularity" for r in batch[1])
+    for e, recs in zip(ents, [batch[0], *batch[2:]]):
+        assert [r.item_id for r in recs] == [r.item_id for r in eng.recommend(e, 10)]
+
+    assert all(server.recommend_batch(["__nobody__"], 10))
+    assert counting.batch_calls == 1  # nobody to score, so no native call

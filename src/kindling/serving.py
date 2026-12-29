@@ -108,8 +108,9 @@ class KindlingServer:
                 user_rows.append(int(self._entity_to_user_idx.get(ent, -1)))
                 positions.append(k)
         if owneds:
-            for j, k in enumerate(positions):
-                results[k] = self._wrap(self._native.recommend_batch(owneds, user_rows, n, 0.0)[j])
+            batch = self._native.recommend_batch(owneds, user_rows, n, 0.0)
+            for k, result in zip(positions, batch):
+                results[k] = self._wrap(result)
         return results
 
     def recommend_for_items(self, seed_item_ids: list[object], n: int = 10) -> list[Recommendation]:
