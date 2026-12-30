@@ -161,13 +161,14 @@ progression previously lived only in REFERENCE prose / runner stdout):
 
 Against popularity, item-item kNN, and implicit ALS across four datasets
 (`warming_*`, `user_warmth_*`): kindling is the **strongest personalized
-model at full data on all four** and **beats ALS everywhere**. On
+model at full data on ml1m, beauty and steam**, about level with item-item kNN on
+amazon-book-academic, and **beats ALS on all four**. On
 cold-heavy realistic-tier catalogs it wins the cold-*user* buckets —
 steam 1-4 items **0.053 vs ALS 0.019 (+180%)**, beating even popularity.
 The honest boundary: in the genuinely data-starved *global* regime (≤~10%
 data, or ml1m's tiny cold-user bucket) **popularity wins** — a universal
 cold-start truth, not a kindling weakness. The defensible claim is
-"best personalized model always; best on cold *users* where they matter,"
+"best of these models on three of four; best on cold *users* where they matter,"
 **not** "better on all cold data."
 
 ### II.4 The cooc-build fit-perf fix (2026-07, v1.0.4)
@@ -191,6 +192,15 @@ only at f32-ULP. The ml1m gate (EASE base) is unchanged. Caveat: at MPD's extrem
 popular-pair concentration the sharded-lock accumulation is contention-limited
 (parallel speedup collapses at 1M playlists); the memory-thrash fix holds at every
 scale.
+
+### II.5 Repeat purchases against personal frequency (2026-12)
+
+`personal_freq` recommends each person's own most-bought items. It does a narrower job
+than kindling: it never suggests anything new and ignores timing. It is still a useful
+check on how well reorders are ranked. Default engine, NDCG@10 with reorders counted:
+tafeng 0.126 to 0.110, dunnhumby 0.475 to 0.473, instacart 0.357 to 0.387, gowalla 0.168
+to 0.235, retailrocket 0.082 to 0.158 (kindling first; `repeat_buy_it_again.json`;
+instacart and gowalla are from June). So reorder ranking has headroom on the last three.
 
 ---
 

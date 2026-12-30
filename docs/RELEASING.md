@@ -39,6 +39,7 @@ python -c "import kindling; print(kindling.__version__)"
 
 ## Version bump checklist
 
+- `CHANGELOG.md` → rename "Unreleased" to `X.Y.Z` with the date
 - `pyproject.toml` → `version = "X.Y.Z"`
 - `native/kindling_core/Cargo.toml` → `version = "X.Y.Z"`
 - Git tag → `vX.Y.Z`

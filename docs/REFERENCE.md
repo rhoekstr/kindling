@@ -117,7 +117,7 @@ informative rather than merely frequent.
 | `n_items ≤ 100k` | boost-layer adjacency builds | each layer duplicates the full item-item CSR — OOM territory on book-scale catalogs |
 | `item_metadata` present + `content_alpha > 0` | content channel | opt-in; see §4.6 |
 | per-item coldness | content weight / cold slots | content dilutes warm ranking when ungated (§4.6); cold slots make it structural instead (§4.8) |
-| held-out repeat gate (`repeat_recommend`) | reorder module | re-buying helps grocery/retail but a re-log on a game log hurts even under fair eval; a held-out test on the benchmark's chronological-global split decides, declining steam (→ 0.0659 unchanged) and keeping the grocery logs. See [REPEAT-GATE.md](REPEAT-GATE.md) |
+| held-out repeat gate (`repeat_recommend`) | reorder module | re-buying helps grocery/retail but a re-log on a game log hurts even under fair eval; a held-out test on the benchmark's chronological-global split decides, declining steam (→ 0.0659 unchanged). Skipped without timestamps or above `ease_max_items`, where the repeat rate alone decides (every grocery log we test). See [REPEAT-GATE.md](REPEAT-GATE.md) |
 | `ease_denoise > 0` | EASE+ (EDLAE) base | opt-in; EDLAE beats EASE on 3 datasets, loses on steam, and a held-out δ search can't reliably pick — so it ships off. See [EASE-VARIANTS-ASSESSMENT.md](EASE-VARIANTS-ASSESSMENT.md) |
 
 The last-item channel is deliberately **not** burst-gated: it reads the
@@ -246,10 +246,11 @@ and implicit ALS (the industry-standard trained MF) across four datasets
 
 - **Data-density warming** (nested random interaction subsample 1%→100%,
   fixed test, fixed real-user population): kindling is the strongest
-  *personalized* model on every dataset and its lead grows with data —
+  *personalized* model on ml1m, beauty and steam, and its lead grows with data —
   full-data NDCG@10 ml1m 0.31 (vs ~0.25-0.26), beauty 0.032 (vs kNN 0.026
-  / ALS 0.022, **5.6× popularity**), steam 0.050 (vs pop ~0.04), book
-  0.043 (vs kNN 0.040 / ALS 0.014). But in the genuinely data-starved
+  / ALS 0.022, **5.6× popularity**), steam 0.050 (vs pop ~0.04). On book
+  it is about level with kNN (0.043 to 0.040 on 600 people, 0.038 to 0.041 on 1,000)
+  and well ahead of ALS (0.014-0.018). But in the genuinely data-starved
   regime (≤~10% data) **popularity often wins** — EASE/cooc needs
   co-occurrence structure before personalization beats the popularity
   prior. So the global-density advantage is *not* a thin-dataset edge; it
@@ -281,12 +282,12 @@ and implicit ALS (the industry-standard trained MF) across four datasets
 **The precise, defensible claim:** kindling handles cold *users* better
 than competing personalized algorithms (ALS, item-kNN) on cold-heavy
 catalogs — on steam beating even the popularity prior, with its largest
-margins on the shortest-history users — and is the strongest personalized
-model overall on all four datasets. It dominates trained MF (ALS)
-everywhere. The only thing that beats it is the non-personalized
-popularity prior in genuinely data-starved *global* settings (a universal
-cold-start truth). NOT "better on all cold data" — better on cold *users*
-where they matter, and best personalized model always.
+margins on the shortest-history users — and is the strongest of these models
+overall on three of the four datasets, level with item-kNN on the fourth
+(book-academic). It beats trained MF (ALS) on all four. The non-personalized
+popularity prior beats it in genuinely data-starved *global* settings (a
+universal cold-start truth). NOT "better on all cold data" — better on cold
+*users* where they matter.
 
 ## 4. The experiment record
 
@@ -467,7 +468,7 @@ Two operational lessons from the book run (each a real bug, each fixed):
 
 The cold-slot ranker (§4.8) ranks reserved candidates by content-space
 cosine. Embedding imputation (`graph/cooc_impute.py`, `cold_impute`
-knob) was the attempt to do better: predict a cold item's position in
+knob, both since removed) was the attempt to do better: predict a cold item's position in
 **cooc-embedding space** (PPMI-SVD of the warm cooc) from its content
 via a ridge map, then rank by cosine to the user's cooc-space taste
 centroid — one vector per cold item, not k grafted edges, so it cannot
@@ -529,8 +530,11 @@ ranking is the real unsolved problem.
 | `cold_recency_beta` | 2.0 | release-recency prior in cold-slot ranking; 0 disables |
 | `open_catalog_max_extension` | None (RAM-auto) | pin the metadata-only extension size; auto caps it under (physical RAM − 6 GB reserve) |
 | `retrieval_budget` | 500 | oracle says little headroom from raising it alone |
-| `calibrate_base` | False | diagnostics only — see §4.4 |
-| `persona_*`, `use_als`, `use_graph_mf` | benched/auto | diagnostics; see §4.1–4.3 |
+| `repeat_recommend` | `"auto"` | False never recommends an item the person already has; see [REPEAT-GATE.md](REPEAT-GATE.md) |
+| `ease_denoise` | 0.0 | opt-in EASE+; see [EASE-VARIANTS-ASSESSMENT.md](EASE-VARIANTS-ASSESSMENT.md) |
+
+Sections 3 and 4 also name settings from retired experiments: `calibrate_base`,
+`cold_impute`, `persona_*`, `use_als` and `use_graph_mf`. `Engine` no longer accepts them.
 
 ## 6. Code map
 

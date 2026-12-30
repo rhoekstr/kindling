@@ -27,7 +27,15 @@ duplicates separates a habit (groceries) from a coincidence (re-logs).
 `Engine._apply_repeat_gate` keeps the module only if recommending reorders
 **strictly improves** a held-out NDCG@10 (`repeat_recommend="auto"`; `True`
 forces it on, ungated). A low `repeat_min_rate=0.05` pre-filter builds the
-profile; the gate makes the real decision. Three properties make it trustworthy:
+profile; the gate then makes the real decision, **where it runs**.
+
+It is skipped, and the module stays on because of the repeat rate alone, when there are
+no timestamps, when fewer than 50 people can be tested, or when the catalog has more
+than `ease_max_items` (20,000) items. Testing needs a second copy of the base in memory,
+which ran out on Gowalla's 1.2M items. So a large catalog whose repeats aren't real
+purchases would *not* be caught: set `repeat_recommend=False` there.
+
+Three properties make it trustworthy:
 
 1. **It mirrors the benchmark's split protocol.** This was the lesson. A first
    version held out each user's most-recent items — which over-represents the
@@ -50,14 +58,19 @@ refit.
 
 ## Decisions it makes (defaults)
 
-| dataset | decision | held-out NDCG on/off |
-|---|---|---|
-| steam | **decline** (reference 0.0659 preserved) | 0.076 / 0.083 |
-| tafeng | keep | 0.116 / 0.074 |
-| hm | keep | 0.017 / 0.017 |
-| dunnhumby | keep | 0.587 / 0.087 |
-| instacart | keep, **ungated** (no timestamps → gate can't run; pre-filter on) | — |
-| ml1m / beauty / book | n/a (≈0% repeat, pre-filter off) | — |
+| dataset | items | decision today | decided by |
+|---|---:|---|---|
+| steam | 14,057 | **decline** (reference 0.0659 preserved) | held-out test: 0.076 on, 0.083 off |
+| tafeng | 23,698 | keep | repeat rate only (over the size limit) |
+| hm | 44,004 | keep | repeat rate only (over the size limit) |
+| dunnhumby | 88,427 | keep | repeat rate only (over the size limit) |
+| retailrocket | 224,180 | keep | repeat rate only (over the size limit) |
+| gowalla | 1,210,349 | keep | repeat rate only (over the size limit) |
+| instacart | 49,677 | keep | repeat rate only (no timestamps) |
+| ml1m / beauty / book | | off | repeat rate about 0% |
+
+Before the size limit was added, the held-out test ran on three of these and kept them
+all: tafeng 0.116 on, 0.074 off; hm 0.017 and 0.017; dunnhumby 0.587 and 0.087.
 
 Because the gate declines Steam, the repeat work is NDCG-neutral on the discovery
 reference numbers — steam stays base-only at 0.0659.

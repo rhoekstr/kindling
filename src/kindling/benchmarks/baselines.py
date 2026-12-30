@@ -109,7 +109,7 @@ class ItemItemKNN:
         if n >= len(scores):
             order = np.argsort(-scores)
         else:
-            part = np.argpartition(-scores, n)[:n]
+            part: np.ndarray = np.argpartition(-scores, n)[:n]
             order = part[np.argsort(-scores[part])]
         return [self._ix_item[i] for i in order[:n] if np.isfinite(scores[i])]
 

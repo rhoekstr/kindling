@@ -44,7 +44,7 @@ pulls away as signal accumulates. That crossover is the design thesis in one
 picture. On the **repeat-regime** rows (marked `⟳`, evaluated so that re-orders
 count), kindling separates from the field entirely: on the Dunnhumby grocery log
 it scores **0.48 NDCG@10 versus ~0.05 for every baseline**, because it recommends
-what you're about to re-buy and the baselines can't.
+what you're about to re-buy and the baselines aren't set up to.
 
 ## ~Two months, and more dead ends than wins
 
@@ -103,7 +103,7 @@ The last chapter was the most surprising. On grocery and retail logs, the single
 most useful thing a recommender can do is surface what you're about to *re-buy* —
 but the standard evaluation **hides exactly that** by excluding already-seen
 items, and the standard model **masks it** for the same reason. Un-hide it and
-the repeat module is transformative: +68% over a "buy-it-again" baseline on
+the repeat module is transformative: +68% over the popularity baseline on
 Ta-Feng, ~10× the field on Dunnhumby.
 
 The trap was deciding *when* to turn it on. My first instinct — a threshold on

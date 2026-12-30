@@ -37,6 +37,13 @@ steam 0.0659; 132 tests pass).
   pure-count ordering more than the EASE base does, and on Gowalla the timing
   multiplier likely over-suppresses recent revisits.
 
+**Checked again in December 2026** with the default engine
+([`repeat_buy_it_again.json`](../bench/reports/repeat_buy_it_again.json)): tafeng 0.126 to
+0.110 and dunnhumby 0.475 to 0.473 match the table. RetailRocket, tested for the first
+time, is the worst case: 0.082 against 0.158 for personal_freq. The "(EASE)" labels above
+are out of date: tafeng and dunnhumby are over the 20,000-item limit and use the cooc base.
+So the base alone doesn't explain where personal_freq wins.
+
 ## Known residual / next steps (not done)
 
 - **cooc-base headroom:** dropping the base-affinity term for reorder candidates
@@ -46,5 +53,5 @@ steam 0.0659; 132 tests pass).
   (Gowalla) where recency *predicts* the next visit; a per-dataset pattern (vs the
   fixed REPLENISH) is the unbuilt 4-pattern classifier.
 
-Net: the repeat module now uses the dominant signal and is competitive-to-winning
-on repeat data, where before it lost to a one-line baseline.
+Net: the repeat module now uses the dominant signal and is far better than before, but a
+one-line baseline still wins on three of the five datasets tested.

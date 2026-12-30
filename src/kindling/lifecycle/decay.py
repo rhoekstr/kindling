@@ -64,7 +64,8 @@ class LinearDecay:
 
     def __call__(self, age_days: float | np.ndarray) -> float | np.ndarray:
         if isinstance(age_days, np.ndarray):
-            return np.clip(1.0 - age_days / self.zero_at_days, 0.0, 1.0)
+            result: np.ndarray = np.clip(1.0 - age_days / self.zero_at_days, 0.0, 1.0)
+            return result
         return max(0.0, min(1.0, 1.0 - age_days / self.zero_at_days))
 
 
