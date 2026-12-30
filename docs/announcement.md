@@ -44,7 +44,7 @@ pulls away as signal accumulates. That crossover is the design thesis in one
 picture. On the **repeat-regime** rows (marked `⟳`, evaluated so that re-orders
 count), kindling separates from the field entirely: on the Dunnhumby grocery log
 it scores **0.48 NDCG@10 versus ~0.05 for every baseline**, because it recommends
-what you're about to re-buy and the baselines can't.
+what you're about to re-buy and the baselines aren't set up to.
 
 ## ~Two months, and more dead ends than wins
 
