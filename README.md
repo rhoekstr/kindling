@@ -216,6 +216,8 @@ pip install -e ".[dev]"            # from source; needs a Rust toolchain
 pip install -e ".[dev,bench]"      # + benchmark harness
 ```
 
+The rules, checks and layout are in
+[CONTRIBUTING.md](https://github.com/rhoekstr/kindling/blob/master/CONTRIBUTING.md).
 What changed in each version is in the [changelog](https://github.com/rhoekstr/kindling/blob/master/CHANGELOG.md).
 
 ```
