@@ -188,7 +188,7 @@ def main() -> int:
     fig.tight_layout(rect=(0, 0.03, 1, 0.985))
     out = REPORTS / "growth_curves_grid.png"
     fig.savefig(out, dpi=150, bbox_inches="tight")
-    print(f"wrote {out}  ({nrows} datasets × {ncols} metrics)")
+    print(f"wrote bench/reports/{out.name}  ({nrows} datasets × {ncols} metrics)")
     return 0
 
 

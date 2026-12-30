@@ -8,4 +8,4 @@
 [17:19:38]   r=512 lam=150.0: Recall@20=0.0419 NDCG@20=0.0354  (eval 8s)
 [17:19:46]   r=512 lam=520.0: Recall@20=0.0437 NDCG@20=0.0363  (eval 8s)
 [17:19:46] wilson cooc reference: Recall@20 0.0592  NDCG@20 0.0482  (run_book_academic)
-[17:19:46] [wrote] /Users/rhoekstr/Desktop/Code/kindling/bench/reports/ease_large.json
+[17:19:46] [wrote] bench/reports/ease_large.json

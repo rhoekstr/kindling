@@ -5,4 +5,4 @@
 [20:10:25]     content      mean=0.0000  median=0.0000
 [20:10:25]     cooc_2hop    mean=0.2496  median=0.0000
 [20:10:25]     UNION        mean=0.3781  median=0.2500
-[20:10:25] [wrote] /Users/rhoekstr/Desktop/Code/kindling/bench/reports/beauty_retrieval.json
+[20:10:25] [wrote] bench/reports/beauty_retrieval.json

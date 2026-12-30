@@ -107,7 +107,7 @@ def main(argv: list[str]) -> int:
             f"{r['single_recommend_p50_ms']:7.2f} {r['single_recommend_p95_ms']:7.2f} "
             f"{r['batch_throughput_recs_per_s']:10.0f} {r['ndcg_at_10']:8.4f} {r['peak_rss_gb']:7.2f}"
         )
-    print(f"\nwrote {out}")
+    print(f"\nwrote bench/reports/{out.name}")
     return 0
 
 

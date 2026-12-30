@@ -86,7 +86,7 @@ def main() -> int:
     fig.tight_layout()
     out = REPORTS / "ease_family_chart.png"
     fig.savefig(out, dpi=150, bbox_inches="tight")
-    print(f"wrote {out}  ({len(labels)} datasets)")
+    print(f"wrote bench/reports/{out.name}  ({len(labels)} datasets)")
     return 0
 
 

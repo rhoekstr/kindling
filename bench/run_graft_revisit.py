@@ -573,7 +573,7 @@ def main():
                 res = run_graft(name, train, test, items, subsample, topk, caps, r2, pctiles)
             report["graft"].append(res)
             REPORT.write_text(json.dumps(report, indent=2) + "\n")
-    print(f"\n[wrote] {REPORT}")
+    print(f"\n[wrote] bench/reports/{REPORT.name}")
 
 
 if __name__ == "__main__":

@@ -9,4 +9,4 @@
 [18:14:50]     n_content_features             20
 [18:14:50]     mapping_r2                     0.0354
 [18:14:50]     neighbor_recovery@10           0.0258
-[18:14:50] [wrote] /Users/rhoekstr/Desktop/Code/kindling/bench/reports/screen_ml-25m-unrestricted.json
+[18:14:50] [wrote] bench/reports/screen_ml-25m-unrestricted.json

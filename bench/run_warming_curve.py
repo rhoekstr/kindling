@@ -282,7 +282,7 @@ def main() -> None:
         flush()  # checkpoint after every fraction (survives a hot-end OOM)
 
     flush()
-    log(f"[wrote] {out} ({len(prev_rows) + len(rows)} rows max)")
+    log(f"[wrote] bench/reports/{out.name} ({len(prev_rows) + len(rows)} rows max)")
 
 
 if __name__ == "__main__":

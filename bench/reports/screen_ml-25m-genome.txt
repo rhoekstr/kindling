@@ -9,4 +9,4 @@
 [18:14:27]     n_content_features             1127
 [18:14:27]     mapping_r2                     0.0882
 [18:14:27]     neighbor_recovery@10           0.1025
-[18:14:27] [wrote] /Users/rhoekstr/Desktop/Code/kindling/bench/reports/screen_ml-25m-genome.json
+[18:14:27] [wrote] bench/reports/screen_ml-25m-genome.json
