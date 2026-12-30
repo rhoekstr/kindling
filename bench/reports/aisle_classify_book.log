@@ -27,4 +27,4 @@
 [20:02:46] batch 550/600 ok=5245 fail=255 (5% fail)
 [20:04:51] batch 575/600 ok=5479 fail=271 (5% fail)
 [20:06:58] batch 600/600 ok=5696 fail=304 (5% fail)
-[20:06:58] DONE ok=5696 fail=304 (5% fail) → /Users/rhoekstr/Desktop/Code/kindling/bench/cache/amazon-book-chrono_aisle.jsonl
+[20:06:58] DONE ok=5696 fail=304 (5% fail) → bench/cache/amazon-book-chrono_aisle.jsonl

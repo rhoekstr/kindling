@@ -6,4 +6,4 @@
 [18:00:32]   random        0.0960  0.2583  0.4905  1.0000
 [18:00:32]   recency       0.5476  0.9026  0.9315  1.0000
 [18:00:32]   content       0.1517  0.3649  0.6069  1.0000
-[18:00:32] [wrote] /Users/rhoekstr/Desktop/Code/kindling/bench/reports/cold_coverage_steam.json
+[18:00:32] [wrote] bench/reports/cold_coverage_steam.json

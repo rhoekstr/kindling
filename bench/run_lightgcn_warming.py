@@ -135,7 +135,7 @@ def main() -> int:
         key=lambda r: (r["fraction"], r["model"]),
     )
     path.write_text(json.dumps(data, indent=2) + "\n")
-    print(f"[merged] {len(rows)} lightgcn rows into {path}", flush=True)
+    print(f"[merged] {len(rows)} lightgcn rows into bench/reports/{path.name}", flush=True)
     return 0
 
 

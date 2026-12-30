@@ -4,4 +4,4 @@
 [17:06:26] eigsh r=128: top eig 14842.3 .. 789.885 (131s)
 [17:06:28]   r=128 lam=519.8: Recall@20=0.0298 NDCG@20=0.0254  (eval 2s)
 [17:06:28] wilson cooc reference: Recall@20 0.0592  NDCG@20 0.0482  (run_book_academic)
-[17:06:28] [wrote] /Users/rhoekstr/Desktop/Code/kindling/bench/reports/ease_large.json
+[17:06:28] [wrote] bench/reports/ease_large.json
