@@ -103,7 +103,7 @@ The last chapter was the most surprising. On grocery and retail logs, the single
 most useful thing a recommender can do is surface what you're about to *re-buy* —
 but the standard evaluation **hides exactly that** by excluding already-seen
 items, and the standard model **masks it** for the same reason. Un-hide it and
-the repeat module is transformative: +68% over a "buy-it-again" baseline on
+the repeat module is transformative: +68% over the popularity baseline on
 Ta-Feng, ~10× the field on Dunnhumby.
 
 The trap was deciding *when* to turn it on. My first instinct — a threshold on
