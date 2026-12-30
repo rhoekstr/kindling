@@ -431,7 +431,7 @@ dependencies = [
 
 [[package]]
 name = "kindling-core"
-version = "1.0.4"
+version = "1.0.5"
 dependencies = [
  "approx",
  "bincode",

@@ -2,12 +2,13 @@
 
 What changed in each version of `kindling-rec`. Dates are when the version was tagged.
 
-## Unreleased
+## 1.0.5 (2026-12-29)
 
 - Fixed: `KindlingServer.recommend_batch` recomputed the whole batch once per person, so
   large batches were very slow. The recommendations were right and haven't changed.
 - Fixed: the MovieLens download works where the system's certificate list is out of date.
 - Fixed: the messages about the `serve` extra name the right package, `kindling-rec`.
+- Fixed: `LICENSE` holds the full Apache 2.0 text.
 - Added: `examples/`, with complete programs for recommending from orders, comparing with
   best sellers, and saving, loading and serving. The tests run them and the README's code.
 - Added: `help()` on `Engine`, `fit` and `recommend` explains the columns, the defaults
