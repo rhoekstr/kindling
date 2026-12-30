@@ -319,6 +319,8 @@ def content_scores(
     # reduceat quirks: empty rows copy the next element, and a start
     # equal to nnz (trailing empty rows) is out of bounds — clip, then
     # zero all empty rows.
-    scores = np.add.reduceat(contrib, np.minimum(starts, contrib.size - 1), dtype=np.float64)
+    scores: np.ndarray = np.add.reduceat(
+        contrib, np.minimum(starts, contrib.size - 1), dtype=np.float64
+    )
     scores[empty] = 0.0
     return scores
