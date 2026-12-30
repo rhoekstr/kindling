@@ -43,7 +43,10 @@ bench/reports/*.local.*
 
 # macOS/docx artifacts
 ~$*.docx
+
+# Private notes for AI tools (the public guide is CONTRIBUTING.md)
 .claude/
+CLAUDE.md
 
 # Drafts / working notes
 posts/
