@@ -47,6 +47,8 @@ bench/reports/*.local.*
 # Private notes for AI tools (the public guide is CONTRIBUTING.md)
 .claude/
 CLAUDE.md
+CLAUDE.local.md
+AGENTS.md
 
 # Drafts / working notes
 posts/

@@ -12,6 +12,19 @@ use it, start with the [README](README.md).
    a counting statistic, and it switches on because of something measured in the data. Record
    what you tried in [EXPERIMENTS.md](docs/EXPERIMENTS.md), especially if it didn't work.
 
+### What fits
+
+- A scoring layer you can solve in one step or count, that switches on by itself when the data
+  calls for it, and that scores better on the benchmark.
+- Fixes, faster code with the same results, clearer docs, and tests on new kinds of data.
+
+### What doesn't
+
+- Models that need a training loop or a GPU.
+- Heavy packages needed at run time. If it isn't numpy, pandas or scipy, it goes in an optional
+  extra or in Rust.
+- Settings people must tune before the results are any good.
+
 ## Set up
 
 You need Python 3.11 or newer and a [Rust toolchain](https://rustup.rs).
@@ -58,7 +71,11 @@ python bench/check_gate.py
 
 ## Pull requests
 
-- Branch from `master`, and make each logical change its own commit.
+- Branch from `master`. Keep a pull request to one change, and make each logical step its own
+  commit.
+- Add tests, and get every check above passing.
+- For any claim about speed or accuracy, include the result before and after.
+  `DATASET=movielens-1m python bench/verify.py` measures the reference datasets one at a time.
 - Update the docs your change affects. If people using Kindling would notice it, add a line
   under "Unreleased" at the top of [CHANGELOG.md](CHANGELOG.md), adding that heading if it
   isn't there.
