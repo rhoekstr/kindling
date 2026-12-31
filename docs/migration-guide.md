@@ -24,9 +24,9 @@ Notes:
 - LightFM returns scalar scores; kindling returns `Recommendation`
   objects with `item_id`, `score` and `base_kind`. If you only need
   the ids, use `[r.item_id for r in engine.recommend(...)]`.
-- WARP sampling has no direct analog — kindling has no training objective;
-  the EASE/wilson base is closed-form and the channels are counting
-  statistics, all gated by regime (see `engine.activation_plan`).
+- In place of WARP sampling and a training objective, kindling uses a
+  closed-form EASE/wilson base plus counting-statistic channels, all
+  gated by regime (see `engine.activation_plan`).
 
 ## From Surprise (scikit-surprise)
 
