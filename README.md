@@ -12,7 +12,7 @@ pip install kindling-rec
 ```
 
 The package is **`kindling-rec`**, and you import it as `kindling`. Plain `kindling`
-on PyPI is somebody else's unrelated package.
+on PyPI is a separate project.
 
 ## From your own orders
 
@@ -41,7 +41,7 @@ orders = pd.DataFrame(
     columns=["customer", "product", "ordered_at"],
 )
 
-# Kindling looks for these three names. Only timestamp is optional.
+# Kindling reads these three names. The timestamp is optional.
 interactions = orders.rename(
     columns={"customer": "entity_id", "product": "item_id", "ordered_at": "timestamp"}
 )
@@ -54,7 +54,7 @@ for rec in engine.recommend("eli", n=3):
 # Many people at once, which is much faster than a loop.
 batches = engine.recommend_batch(["ana", "ben", "cho"], n=3)
 
-# Somebody who isn't in the orders yet, from what is in their basket.
+# Somebody new, from what is in their basket.
 engine.recommend_for_items(["tea", "honey"], n=3)
 ```
 
@@ -63,8 +63,8 @@ For your own file, start from `orders = pd.read_csv("orders.csv")`. Add a numeri
 
 ## Does it beat best sellers?
 
-You can't tell by looking, so measure it. Hide the most recent orders, recommend
-from the rest, and count how many people went on to buy something on their list:
+Measure it on your own data. Hide the most recent orders, recommend from the rest,
+and count how many people went on to buy something on their list:
 
 ```python
 from kindling.benchmarks.baselines import PopularityBaseline
@@ -73,7 +73,7 @@ from kindling.benchmarks.baselines import PopularityBaseline
 data = interactions.assign(timestamp=pd.to_datetime(interactions["timestamp"]))
 data = data.sort_values("timestamp").drop_duplicates(["entity_id", "item_id"])
 
-cutoff = data["timestamp"].quantile(0.8)  # split by date, never at random
+cutoff = data["timestamp"].quantile(0.8)  # split by date
 past, future = data[data["timestamp"] <= cutoff], data[data["timestamp"] > cutoff]
 future = future[future["entity_id"].isin(past["entity_id"])]
 bought = future.groupby("entity_id")["item_id"].agg(set)
@@ -89,24 +89,24 @@ print("Kindling:    ", sum(bool(a & b) for a, b in zip(ours, bought)) / len(boug
 print("best sellers:", sum(bool(a & b) for a, b in zip(theirs, bought)) / len(bought))
 ```
 
-Use a few hundred people or more: the 13 rows above are far too few for the answer to
-mean anything. If Kindling isn't clearly ahead, use the best sellers.
+Use a few hundred people or more; the 13 rows above only show the code running. Choose
+Kindling when it comes out clearly ahead, and best sellers otherwise.
 
 ## Good to know
 
-- **Things a person already bought can come back.** If at least 5% of your rows are
-  repeat purchases, Kindling may recommend buying again. With dates, enough people (50 or
-  more) and up to 20,000 products, it first checks on held-out orders that this helps.
-  `Engine(repeat_recommend=False)` turns it off.
-- **People who aren't in the data** get an empty list from `engine.recommend`. Use
-  `recommend_for_items`, which leans on best sellers when it knows only one or two items
-  and returns best sellers when it knows none.
-- **Scores only rank one list.** They aren't probabilities or predicted ratings, can be
-  negative, and don't compare between people.
+- **It can suggest buying again.** This turns on when at least 5% of your rows are repeat
+  purchases. With dates, 50 or more people and up to 20,000 products, Kindling first checks
+  on held-out orders that it helps. `Engine(repeat_recommend=False)` keeps lists to new
+  things.
+- **It serves new people from a few items.** `recommend_for_items` leans on best sellers
+  when it knows only one or two items, and returns best sellers when it knows none.
+  `engine.recommend` covers people in the data, and returns an empty list for anyone else.
+- **Scores set the order of one person's list.** They are relative to that person, and can
+  be negative.
 - **Dates help.** With a `timestamp` column, recent trends count too.
 
-**Use something else** when you have very little data (best sellers win there), when what
-matters is the exact next step in a sequence, or when you need a predicted star rating.
+**Other tools fit better** for three jobs: best sellers for very small datasets, a sequence
+model for the exact next step, and a rating predictor for star ratings.
 
 Complete programs, run by the tests:
 [recommend from orders](https://github.com/rhoekstr/kindling/blob/master/examples/recommend_from_orders.py) ·
@@ -141,7 +141,7 @@ decision is made from the data at `fit()` time. See
 
 ## Where it stands (full-ranking NDCG@10, engine defaults)
 
-> Full results, including where it doesn't win, in [`docs/RESULTS.md`](https://github.com/rhoekstr/kindling/blob/master/docs/RESULTS.md).
+> Full results, and where other models lead, in [`docs/RESULTS.md`](https://github.com/rhoekstr/kindling/blob/master/docs/RESULTS.md).
 
 | dataset | NDCG@10 | notes |
 |---|---:|---|
@@ -160,11 +160,10 @@ record — including the negative results, which are half the value — is in
 
 Where people buy the same things again (grocery, retail), Kindling can put those in
 the same list as new finds, timed to when each is due: 0.48 NDCG@10 on Dunnhumby,
-against about 0.05 for popularity, kNN and ALS, which never suggest something a person
-already has. On Steam, where
+against about 0.05 for popularity, kNN and ALS, which suggest only new items. On Steam, where
 "repeats" are replays rather than purchases, a held-out test turns repeats off. See
-[`docs/REPEAT-GATE.md`](https://github.com/rhoekstr/kindling/blob/master/docs/REPEAT-GATE.md). An opt-in EASE+ (EDLAE) base is
-available but off by default ([`docs/EASE-VARIANTS-ASSESSMENT.md`](https://github.com/rhoekstr/kindling/blob/master/docs/EASE-VARIANTS-ASSESSMENT.md)).
+[`docs/REPEAT-GATE.md`](https://github.com/rhoekstr/kindling/blob/master/docs/REPEAT-GATE.md). An EASE+ (EDLAE) base is
+available as an option ([`docs/EASE-VARIANTS-ASSESSMENT.md`](https://github.com/rhoekstr/kindling/blob/master/docs/EASE-VARIANTS-ASSESSMENT.md)).
 
 ### Growth curves
 
@@ -203,8 +202,8 @@ server = KindlingServer.load("artifact/")
 server.recommend("eli", n=10)
 ```
 
-Load only artifacts you saved yourself: they use pickle, which can run code. Unlike
-`engine.recommend`, the server answers an unknown person with best sellers.
+Load only artifacts you saved yourself: they use pickle, which can run code. The server
+answers an unknown person with best sellers.
 
 A FastAPI example (`kindling.serving_app`) ships behind the optional
 `serve` extra: `pip install 'kindling-rec[serve]'`.

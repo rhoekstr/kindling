@@ -10,7 +10,7 @@ A practical guide to the kindling recommender. For the architecture and the empi
 pip install kindling-rec       # import it as `kindling`
 ```
 
-Plain `kindling` on PyPI is an unrelated package. To work on kindling itself, use
+Plain `kindling` on PyPI is a separate project. To work on kindling itself, use
 `pip install -e ".[dev]"` from a checkout, which needs a Rust toolchain.
 
 Complete programs for the common jobs are in [`examples/`](../examples/).
@@ -36,19 +36,20 @@ for rec in engine.recommend(entity_id=42, n=10):
 ```
 
 A `Recommendation` carries `item_id`, `score` and `base_kind` (which base
-scored it). Its `explanation` field is reserved and always `None` today; see
-`activation_plan` below for what the engine did. Scores rank one person's list:
-they are not probabilities and don't compare between people. For just the ids:
+scored it); its `explanation` field is reserved, and `None` for now. Scores set the
+order of one person's list and are relative to that person. For just the ids:
 `[r.item_id for r in engine.recommend(entity_id=42, n=10)]`.
 
-A person who isn't in the training data gets an empty list from `recommend`.
+`recommend` covers people in the training data and returns an empty list for anyone
+else. `recommend_for_items`, below, serves new people.
 
 ## Things people buy again
 
-By default (`repeat_recommend="auto"`) items a person already has can be recommended
-again, but only if at least 5% of the rows are repeats. With timestamps, at least 50
-people to test on and a catalog of up to `ease_max_items`, a held-out test must also show
-that it helps. `Engine(repeat_recommend=False)` never recommends something a person already has. See [REPEAT-GATE.md](REPEAT-GATE.md).
+By default (`repeat_recommend="auto"`), kindling recommends items a person already has
+when at least 5% of the rows are repeats. With timestamps, at least 50 people to test on
+and a catalog of up to `ease_max_items`, it first checks on a held-out test that this
+helps. `Engine(repeat_recommend=False)` keeps lists to new items. See
+[REPEAT-GATE.md](REPEAT-GATE.md).
 
 ## New / anonymous users
 
@@ -104,5 +105,4 @@ is for your dataset.
   REFERENCE), and `recommend_for_items` serves anonymous users.
 - **Cold *items*** (no interactions): the reserved `cold_slots` mechanism
   surfaces metadata-only items ranked by content similarity + release
-  recency. This is the shipped cold-item answer; a learned content ranker
-  was tried across four programs and retired (see EXPERIMENTS.md §4).
+  recency. The experiments behind it are in EXPERIMENTS.md §4.

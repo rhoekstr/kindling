@@ -17,7 +17,7 @@ MovieLens-1M, Amazon Beauty and Steam. Its scores on the reference datasets:
 | steam | 0.0659 | wilson-cooc + cold slots |
 | amazon-book-chrono | 0.0318 | wilson-cooc + trend/transitions |
 
-There are no other models' scores for `amazon-book-chrono`. The books comparison
+The books comparison with other models
 uses the academic split, where kindling and item-item kNN are about level: 0.0431 to
 0.0397 on 600 people, 0.0382 to 0.0408 on 1,000. Both are well ahead of ALS (0.018).
 On Amazon Beauty, tuned variants of plain EASE edge ahead of the defaults (0.034 to
@@ -46,22 +46,19 @@ repeat module on by default:
 | retailrocket | **0.092** | 0.013 | 0.003 | 0.007 | — | **7×** |
 | hm | **0.020** | 0.013 | 0.005 | 0.010 | 0.013 | **1.6×** |
 
-**Only kindling may suggest something the person already has.** The other four never
-do, and here re-buying counts, so part of the gap is that ability. kindling puts three
-things in one list: what the person re-buys, timing (hold back what they just bought,
+**These scores count re-buying.** kindling suggests things the person already has as well
+as new ones. The other four suggest only new ones, which is part of the gap. kindling puts
+three things in one list: what the person re-buys, timing (hold back what they just bought,
 bring up what is due), and new items.
 
 ### Deciding when to turn on
 
-The repeat module isn't always right: on **steam**, the "repeats" are re-logged
-game sessions, not repurchase intent, and recommending them *hurts* — even though
-steam has a higher duplicate rate than tafeng. A repeat-rate threshold can't tell
-these apart. kindling's **held-out repeat gate** does: it tests the module on a
-held-out built from the benchmark's own chronological-global split and keeps it
-only if it strictly helps, which declines steam (its reference number is untouched).
-The test needs timestamps and runs only up to `ease_max_items` (20,000) items. The six
-datasets above are all over that or have no timestamps, so there the module stays on
-because of the repeat rate alone. See [REPEAT-GATE.md](REPEAT-GATE.md).
+kindling's **held-out repeat gate** tests the module on a split built like the
+benchmark's own (chronological, global) and keeps it only if it strictly helps. It
+declines **steam**, where the "repeats" are re-logged game sessions and recommending
+them lowers accuracy, even though steam has a higher duplicate rate than tafeng.
+The test runs on data with timestamps and up to `ease_max_items` (20,000) items.
+Elsewhere the repeat rate alone decides, as it does for the six datasets above. See [REPEAT-GATE.md](REPEAT-GATE.md).
 
 ## 3. Speed — closed-form fit, microsecond serving
 
@@ -74,16 +71,13 @@ because of the repeat rate alone. See [REPEAT-GATE.md](REPEAT-GATE.md).
   (0.309 vs 0.276). LightGCN only leads on the cold/sparse end, at 100–200× the
   fit cost.
 
-## 4. Where it doesn't win (the honest part)
+## 4. Where other models match or lead
 
 - **Large catalogs without timestamps:** about level with item-item kNN on Amazon
   Books (academic split), and with kNN and ALS on Yelp2018.
-- **Data-starved cold *system*:** when the whole dataset is tiny, popularity (the
-  global prior) wins — there's little personalization signal for *anyone* to
-  extract. kindling leans on popularity there by design rather than fighting it.
+- **Very small datasets:** popularity wins, and kindling leans on it there by design.
 - **EASE+ (EDLAE):** a denoising base variant that beats plain EASE on 3 datasets
-  and *loses* on steam; the held-out δ search couldn't reliably pick, so it ships
-  **opt-in** (`ease_denoise`), not as the default. See
+  and trails it on steam. It ships as an option (`ease_denoise`). See
   [EASE-VARIANTS-ASSESSMENT.md](EASE-VARIANTS-ASSESSMENT.md).
 
 The full experiment record — including the many negative results, which are half

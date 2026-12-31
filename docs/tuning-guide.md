@@ -60,8 +60,9 @@ For grocery / retail / replenishment data, kindling re-surfaces the items a user
 re-buys — the single biggest signal there, which the seen-item mask normally
 hides. It turns on when at least 5% of rows are repeats. With timestamps and up to
 `ease_max_items` items, a **held-out test** must also show that it helps, which
-*declines* fake-repeat data such as game re-logs. On a larger catalog that test is
-skipped, so set `repeat_recommend=False` if your repeats aren't real purchases.
+*declines* fake-repeat data such as game re-logs. On a larger catalog the
+repeat rate alone decides; set `repeat_recommend=False` there if your repeats are
+replays or re-logs.
 
 | knob | default | when to touch |
 |---|---|---|
@@ -75,7 +76,7 @@ See [REPEAT-GATE.md](REPEAT-GATE.md) for how the gate decides.
 
 | knob | default | when to touch |
 |---|---|---|
-| `ease_denoise` | 0.0 (plain EASE) | set ~0.5 for the EDLAE denoising variant — it helps some catalogs and regresses others (e.g. steam), so it's opt-in. See [EASE-VARIANTS-ASSESSMENT.md](EASE-VARIANTS-ASSESSMENT.md). |
+| `ease_denoise` | 0.0 (plain EASE) | set ~0.5 for the EDLAE denoising variant — it helps some catalogs and lowers accuracy on others (e.g. steam), so measure it on yours. See [EASE-VARIANTS-ASSESSMENT.md](EASE-VARIANTS-ASSESSMENT.md). |
 
 ## Diagnosing a disappointing result
 

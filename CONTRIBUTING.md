@@ -33,8 +33,8 @@ You need Python 3.11 or newer and a [Rust toolchain](https://rustup.rs).
 pip install -e ".[dev,serve,bench]"
 ```
 
-Run that again after any change in `native/kindling_core/`. Otherwise Python keeps using the
-old compiled core, and your results will be wrong without an error.
+Run that again after any change in `native/kindling_core/`. Python silently uses the old
+compiled core until you do.
 
 ## Check your change
 
